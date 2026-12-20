@@ -1,0 +1,2202 @@
+<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Synopsys DesignWare uMCTL2 中文翻译 | Hexo</title><meta name="author" content="John Doe"><meta name="copyright" content="John Doe"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="Synopsys DesignWare uMCTL2 中文翻译">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Synopsys DesignWare uMCTL2 中文翻译">
+<meta property="og:url" content="https://9606960.xyz/2026/12/20/DWC_DDR_uMCTL2_2.61a_%E4%B8%AD%E6%96%87%E7%BF%BB%E8%AF%91/index.html">
+<meta property="og:site_name" content="Hexo">
+<meta property="og:description" content="Synopsys DesignWare uMCTL2 中文翻译">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://9606960.xyz/img/butterfly-icon.png">
+<meta property="article:published_time" content="2026-12-19T16:02:06.000Z">
+<meta property="article:modified_time" content="2026-12-19T19:14:19.287Z">
+<meta property="article:author" content="John Doe">
+<meta property="article:tag" content="DDR Controller">
+<meta property="article:tag" content="DDR3">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://9606960.xyz/img/butterfly-icon.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Synopsys DesignWare uMCTL2 中文翻译",
+  "url": "https://9606960.xyz/2026/12/20/DWC_DDR_uMCTL2_2.61a_%E4%B8%AD%E6%96%87%E7%BF%BB%E8%AF%91/",
+  "image": "https://9606960.xyz/img/butterfly-icon.png",
+  "datePublished": "2026-12-19T16:02:06.000Z",
+  "dateModified": "2026-12-19T19:14:19.287Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "John Doe",
+      "url": "https://9606960.xyz"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://9606960.xyz/2026/12/20/DWC_DDR_uMCTL2_2.61a_%E4%B8%AD%E6%96%87%E7%BF%BB%E8%AF%91/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"No results found for: ${query}","hits_stats":"${hits} articles found"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: 'Copy Successful',
+    error: 'Copy Failed',
+    noSupport: 'Browser Not Supported'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: 'Just now',
+    min: 'minutes ago',
+    hour: 'hours ago',
+    day: 'days ago',
+    month: 'months ago'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: 'Load More',
+    errorText: 'Failed to load gallery'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Synopsys DesignWare uMCTL2 中文翻译',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.1/400.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.1/700.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 8.1.2"></head><body><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hexo</span></a><a class="nav-page-title" href="/"><span class="site-name">Synopsys DesignWare uMCTL2 中文翻译</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  Back to Home</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> Search</span></span></div></div></nav><div id="post-info"><h1 class="post-title">Synopsys DesignWare uMCTL2 中文翻译</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">Created</span><time class="post-meta-date-created" datetime="2026-12-19T16:02:06.000Z" title="Created 2026-12-20 00:02:06">2026-12-20</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">Updated</span><time class="post-meta-date-updated" datetime="2026-12-19T19:14:19.287Z" title="Updated 2026-12-20 03:14:19">2026-12-20</time></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">Post Views:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1>Synopsys DesignWare uMCTL2 详尽中文参考资料（基于 Databook v2.61a）</h1>
+<blockquote>
+<p><strong>编制依据</strong>：Synopsys DesignWare Cores <strong>Enhanced Universal DDR Memory Controller (uMCTL2) Databook</strong>，<strong>Version 2.61a</strong>（May 2016），（共 1,242 页）。</p>
+<p><strong>适用产品编号（Product Codes，Page 1）</strong>：</p>
+<ul>
+<li><code>DWC_ddr_umctl2</code>（<code>9220-0</code>）</li>
+<li>DWC DDR4 Add-On for uMCTL2 MP（<code>3175-0</code>）</li>
+<li>DWC LPDDR4 Add-On for uMCTL2 MP（<code>A749-0</code>）</li>
+<li>DWC Share AC Add-On for uMCTL2（<code>A750-0</code>）</li>
+</ul>
+<p><strong>页码与图表索引约定</strong>：</p>
+<ul>
+<li>本手册 PDF 页码与文档正文页码<strong>完全一致</strong>（<strong><code>手册页码 = PDF 页码</code></strong>，零偏移，1–1242 页）。</li>
+<li>涉及系统框图、数据通路、状态机、时序波形图、数据通道映射图等图形内容时，本文提炼其核心架构逻辑、时序约束公式与关键寄存器/参数名，并在对应位置标注精确的章节号、图号、表号与页码（格式：<code>见手册 Section X.X, Figure Y, Page Z</code>），便于随时对照原版手册查阅。</li>
+</ul>
+</blockquote>
+<hr>
+<h2 id="目录">目录</h2>
+<ul>
+<li>第 1 章 产品概述与系统架构（Chapter 1, P.35–50）</li>
+<li>第 2 章 主机端、仲裁与物理层接口架构（Sections 2.1–2.7, P.51–109）</li>
+<li>第 3 章 地址映射、调度引擎、QoS、片上奇偶校验与旁路（Sections 2.8–2.12, P.110–148）</li>
+<li>第 4 章 SDRAM 协议控制、初始化、时序约束与低功耗管理（Sections 2.13–2.23, P.149–242）</li>
+<li>第 5 章 可靠性（ECC / DBI）与高端协议扩展特性（Sections 2.24–2.31, P.243–326）</li>
+<li>第 6 章 硬件配置参数总览（Chapter 3, P.327–360）</li>
+<li>第 8 章 寄存器地址映射与编程规范（Chapter 5, P.459–1206）</li>
+<li>第 9 章 附录摘要与版本演进（Appendices A–C &amp; Revision History, P.17–21, 1207–1242）</li>
+</ul>
+<hr>
+<h2 id="第-1-章-产品概述与系统架构（Chapter-1-P-35–50）">第 1 章 产品概述与系统架构（Chapter 1, P.35–50）</h2>
+<h3 id="1-1-产品定位与系统拓扑（Section-1-1–1-2-1-P-35–42）">1.1 产品定位与系统拓扑（Section 1.1–1.2.1, P.35–42）</h3>
+<p><strong>DWC_ddr_umctl2</strong> 是一款面向 SoC 的可配置通用 DDR 内存控制器 IP，提供<strong>多端口（Multi-Port, AXI/AHB）</strong>与<strong>单端口（Single-Port, HIF）</strong>两种顶层形态，向下通过标准 <strong>DFI 3.1 / 预备 DFI 4.0</strong> 接口连接外部 DDR PHY 及 SDRAM 颗粒/模组：</p>
+<ol>
+<li><strong>多端口系统级拓扑</strong>（<code>见手册 Section 1.2, Figure 1-1, Page 37</code>）：
+<ul>
+<li>最多支持 <strong>16 个应用端口</strong>（支持 AMBA 3/4 AXI 与 AMBA 2 AHB 混合配置；若启用 ECC Scrubber 则应用端口上限降至 15 个，SBR 独占 1 个 PA 端口）。</li>
+<li>数据路径：<code>AXI/AHB 主机</code> → <code>XPI / A2X 端口接口</code> → <code>Port Arbiter (PA)</code> → <code>Host Interface (HIF，可选单/双 HIF)</code> → <code>DDRC 核心控制器</code> → <code>DFI</code> → <code>DDR PHY</code> → <code>SDRAM</code>。</li>
+</ul>
+</li>
+<li><strong>单端口 HIF 系统级拓扑</strong>（<code>见手册 Section 1.2, Figure 1-2, Page 38</code>）：
+<ul>
+<li>当 <code>UMCTL2_INCL_ARB = 0</code> 时，移除 XPI/A2X 与 PA，SoC 逻辑直接接入核心控制器的原生 HIF 接口（可获得最低访问延迟）。</li>
+</ul>
+</li>
+<li><strong>内部功能模块框图</strong>（<code>见手册 Section 1.2.1, Figure 1-3, Page 40</code>）：
+<ul>
+<li><strong>XPI / A2X</strong>：负责总线协议转换、跨时钟域同步、位宽上下变换、突发拆分、RMW 生成、读重排缓存（RRB）与独占访问监控。</li>
+<li><strong>Port Arbiter (PA)</strong>：负责多端口读写仲裁、Page Match 锁、QoS 老化/紧急度裁决与 HIF 信用流控。</li>
+<li><strong>DDRC 核心</strong>：包含 Input Handler、<strong>Logic CAM（Read CAM + Write CAM，各最大 64 项）</strong>、<strong>Transaction Scheduler（Bank 状态机 BSM + 全局调度器）</strong>、<strong>Bypass Engine</strong>、<strong>Write Data SRAM（内部或外部双口 SRAM）</strong>、<strong>ECC 编解码器（SECDED / ADVECC）</strong>、<strong>Response Engine</strong> 与 <strong>DFI 接口模块（PI）</strong>。</li>
+<li><strong>APB Slave 寄存器块</strong>：提供 32-bit 寄存器访问（支持静态、动态、准动态三类寄存器更新机制）。</li>
+</ul>
+</li>
+</ol>
+<h3 id="1-2-时钟域与频率比架构（Section-1-2-2-P-42）">1.2 时钟域与频率比架构（Section 1.2.2, P.42）</h3>
+<table>
+<thead>
+<tr>
+<th>时钟信号</th>
+<th>所属域</th>
+<th>频率关系与关键约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>core_ddrc_core_clk</code></td>
+<td>DDRC 核心 / PA / DFI 域</td>
+<td>与 SDRAM 物理时钟 <code>CK</code> 之间存在 <strong>1:1（SDR 模式）</strong> 或 <strong>1:2（HDR 半速率模式）</strong> 两种频比</td>
+</tr>
+<tr>
+<td><code>core_ddrc_core_clk_dch1</code></td>
+<td>双数据通道 Channel 1 域</td>
+<td>仅双数据通道（如 LPDDR4 Dual Channel / Shared-AC）下存在</td>
+</tr>
+<tr>
+<td><code>aclk_n</code> / <code>hclk_n</code></td>
+<td>各 AXI / AHB 应用端口域</td>
+<td>可与 <code>core_ddrc_core_clk</code> 同步（<code>UMCTL2_A_SYNC_n = 1</code>）或完全异步（<code>UMCTL2_A_SYNC_n = 0</code>）</td>
+</tr>
+<tr>
+<td><code>pclk</code></td>
+<td>APB 配置寄存器域</td>
+<td>可通过 <code>UMCTL2_P_ASYNC_EN</code> 设为异步，但<strong>强制要求 <code>pclk &lt;= core_ddrc_core_clk</code></strong></td>
+</tr>
+<tr>
+<td><code>sbr_clk</code></td>
+<td>ECC Scrubber（SBR）域</td>
+<td>与 <code>core_ddrc_core_clk</code> <strong>必须同源同步</strong>，允许核时钟门控期间独立计时并触发唤醒</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>1:1 与 1:2 频率比机制</strong>：
+<ul>
+<li><strong>1:1 模式（<code>MEMC_FREQ_RATIO = 1</code>）</strong>：核心时钟等于 SDRAM <code>CK</code>，HIF 数据位宽 = <code>2 × SDRAM 数据位宽</code>（DDR 双沿采样）。</li>
+<li><strong>1:2 模式（<code>MEMC_FREQ_RATIO = 2</code>）</strong>：核心时钟为 SDRAM <code>CK</code> 的一半，HIF 数据位宽 = <code>4 × SDRAM 数据位宽</code>，用于高频 DDR3/DDR4/LPDDR4 时序收敛。</li>
+<li><strong>动态可编程频比（<code>MEMC_PROG_FREQ_RATIO = 1</code>）</strong>：硬件固定 <code>MEMC_FREQ_RATIO = 2</code>，运行时通过 <code>MSTR.frequency_ratio</code> 动态切换：<code>0</code> = 1:2 模式，<code>1</code> = 1:1 模式（此时仅使用 DFI 总线的<strong>低半部分</strong>）。</li>
+</ul>
+</li>
+</ul>
+<h3 id="1-3-支持的协议标准与核心特性（Section-1-3–1-4-P-43–50）">1.3 支持的协议标准与核心特性（Section 1.3–1.4, P.43–50）</h3>
+<ol>
+<li><strong>遵循的行业标准（Section 1.4, P.50）</strong>：
+<ul>
+<li><strong>SDRAM 协议</strong>：DDR4（<code>JESD79-4</code>）、DDR3（<code>JESD79-3E</code>，含 DDR3L/DDR3U）、DDR2（<code>JESD79-2F</code>）、mDDR（<code>JESD209B</code>）、LPDDR2（<code>JESD209-2E</code>）、LPDDR3（<code>JESD209-3</code>）、LPDDR4（<code>JESD209-4</code>）；支持 DDR4 3DS 与 DDR4 ST-MRAM。</li>
+<li><strong>模组标准</strong>：UDIMM、RDIMM、LRDIMM（含 DDR4 <code>DDR4RCD01</code> 与 <code>DDR4DB01</code>）。</li>
+<li><strong>物理层接口</strong>：DFI 3.1 及 Preliminary DFI 4.0 Addendum（面向 LPDDR4）。</li>
+<li><strong>片上总线</strong>：AMBA 2 AHB、AMBA 3/4 AXI、AMBA 3.0 APB。</li>
+</ul>
+</li>
+<li><strong>总线位宽与 ECC 能力</strong>：
+<ul>
+<li>支持 Full / Half / Quarter Bus Width（FBW / HBW / QBW）动态位宽缩放（<code>见手册 Section 1.3, Table 1-1, Page 44</code>）。</li>
+<li>支持标准 Sideband SECDED ECC（<code>64+8</code>、<code>32+7</code>、<code>16+6</code>、<code>8+5</code>，<code>见手册 Section 1.3, Table 1-2, Page 46</code>）以及面向服务器/高可靠场景的 Advanced ECC（ADVECC，Reed-Solomon 单颗粒容错）。</li>
+</ul>
+</li>
+<li><strong>调度与 QoS 能力</strong>：
+<ul>
+<li>Read CAM 与 Write CAM 深度最高均可达 <strong>64 项</strong>；支持 5 类流量等级（读：<code>HPR</code> / <code>VPR</code> / <code>LPR</code>；写：<code>NPW</code> / <code>VPW</code>）、动态 QoS 映射、高优先级读旁路（Bypass）、同页命中优化与写合并（Write Combine）。</li>
+</ul>
+</li>
+</ol>
+<h3 id="1-4-关键限制与不支持特性清单（Section-1-3-1-P-48–50）">1.4 关键限制与不支持特性清单（Section 1.3.1, P.48–50）</h3>
+<p>设计评估与寄存器编程时须特别规避以下明确限制：</p>
+<ul>
+<li><strong>频比与突发限制</strong>：1:2 频比模式<strong>不支持</strong> <code>MEMC_BURST_LENGTH = 4</code> 或 <code>BL2</code>；1:1 频比模式<strong>不支持</strong> DDR4 CRC、DDR4 Geardown Mode 及 DDR4 DQ Mapping。</li>
+<li><strong>时序与刷新陷阱</strong>：
+<ul>
+<li><code>DRAMTMG4.t_rcd = 1</code> 时实际按 2 个控制器周期执行（1:2 模式下等效 4 个 SDRAM 周期）。</li>
+<li>修改 <code>RFSHCTL0.refresh_burst</code> 后，<strong>必须连续翻转 <code>RFSHCTL3.refresh_update_level</code> 两次</strong>才能生效。</li>
+</ul>
+</li>
+<li><strong>DFI 训练限制</strong>：控制器本身不执行读写训练，仅支持 <strong>PHY Independent Training Mode</strong>（<code>dfi_*lvl_mode = 2'b11</code>）。</li>
+<li><strong>AMBA 总线限制</strong>：不支持 AXI <code>FIXED</code> 突发、不支持 AXI Locked 事务、不支持 AXI3 写数据交织（Write Interleaving）、不支持 ACE 一致性扩展。</li>
+<li><strong>LPDDR4 多通道限制</strong>：LPDDR4 双数据通道（Dual Channel）模式下<strong>禁止</strong>使用 ECC、ECC Scrubber、片上奇偶校验（On-chip Parity）、Dual HIF 及 Exclusive Access；LPDDR4 6Gb/12Gb 颗粒模式下<strong>禁止</strong> Data Channel Interleaving。</li>
+</ul>
+<hr>
+<h2 id="第-2-章-主机端、仲裁与物理层接口架构（Sections-2-1–2-7-P-51–109）">第 2 章 主机端、仲裁与物理层接口架构（Sections 2.1–2.7, P.51–109）</h2>
+<h3 id="2-1-架构模块划分总览（Section-2-1-P-51–53）">2.1 架构模块划分总览（Section 2.1, P.51–53）</h3>
+<p>uMCTL2 的数据与控制路径按层级分为五大部分：应用总线接口（AXI XPI / AHB A2X）、端口仲裁器（PA）、核心主机接口（HIF）、DDRC 事务调度与协议引擎、以及 DFI/APB 物理与配置接口。</p>
+<h3 id="2-2-AXI-端口接口（XPI，Section-2-2-P-54–66）">2.2 AXI 端口接口（XPI，Section 2.2, P.54–66）</h3>
+<p>每个 AXI 端口 <code>n</code>（<code>0..UMCTL2_A_NPORTS-1</code>）内部包含 5 类核心队列：<strong>读地址队列（RAQ，深度 <code>UMCTL2_AXI_RAQD_n</code>）</strong>、<strong>写地址队列（WAQ，深度 <code>UMCTL2_AXI_WAQD_n</code>）</strong>、<strong>读数据队列（RDQ）</strong>、<strong>写数据队列（WDQ）</strong> 与 <strong>写响应队列（WRQ）</strong>。当启用双读队列（<code>UMCTL2_XPI_USE2RAQ_n = 1</code>）时，RAQ 拆分为 <strong>Blue Queue</strong> 与 <strong>Red Queue</strong>（分别映射至 PA 的两个独立读端口，彻底消除高低优先级读的队头阻塞）。</p>
+<ol>
+<li><strong>地址边界与位宽变换（Section 2.2.2, 2.2.7）</strong>：
+<ul>
+<li>通过 <code>UMCTL2_AXI_ADDR_BOUNDARY</code> 配置地址边界（4 KB ~ 4 GB），防止单笔 AXI 事务跨边界拆包异常。</li>
+<li>支持 <strong>Native-sized</strong>（AXI 位宽 = HIF 位宽）、<strong>Up-sized</strong>（AXI 位宽 &lt; HIF 位宽，聚合多拍）与 <strong>Down-sized</strong>（AXI 位宽 &gt; HIF 位宽，拆分为多笔 HIF 事务）三种位宽适配模式。</li>
+</ul>
+</li>
+<li><strong>RMW（读-改-写）生成机制（Section 2.2.3.1, P.55–56）</strong>：
+<ul>
+<li>硬件需启用 <code>MEMC_USE_RMW = 1</code>。</li>
+<li>触发条件：在 SECDED ECC 模式下，单笔写操作在 1 个 DRAM 字内存在非对齐或部分 <code>wstrb</code> 掩码（ADVECC 模式下为 2 个 DRAM 字粒度）；或在 DDR4/LPDDR4 禁用 DM（<code>DBICTL.dm_en = 0</code>）、使能 DBI、或 x4 颗粒部分写场景下，XPI 自动将写事务转换为 HIF <code>RMW</code> 命令。</li>
+</ul>
+</li>
+<li><strong>Wrap 突发展开（Section 2.2.4, Table 2-1 ~ Table 2-2, P.56–58）</strong>：
+<ul>
+<li>若 AXI <code>WRAP</code> 突发完全落在单笔 SDRAM 突发内，直接作为单笔 HIF 命令发出；若跨越多笔 SDRAM 突发，XPI 将其拆分为多笔顺序 HIF 命令并在回绕边界处正确对齐。</li>
+</ul>
+</li>
+<li><strong>读重排缓存（Read Reorder Buffer, RRB，Section 2.2.5.1, P.58–61）</strong>：
+<ul>
+<li>RRB 深度等于 Read CAM 深度，可使用内部寄存器/SRAM 或外部双口 SRAM（<code>rdataram_*</code> 接口，时序 <code>见手册 Section 2.2.5.1, Figure 2-1, Page 59</code>）。</li>
+<li><strong>虚通道（Virtual Channel, VC）模式</strong>（<code>见手册 Figure 2-2, Page 59</code> 与 <code>Table 2-3</code>）：
+<ul>
+<li><strong>Dynamic VC（默认）</strong>：最多支持 <strong>32 个动态虚通道</strong>，按需动态绑定 <code>ARID</code>，最大化乱序重排效率。</li>
+<li><strong>Static VC</strong>：通过 <code>PCFGIDMASKCHm_n</code> / <code>PCFGIDVALUECHm_n</code> 静态划分最多 <strong>16 个虚通道</strong>。</li>
+<li><strong>Bypass VC</strong>：当 <code>PCFGR_n.read_reorder_bypass_en = 1</code> 时，命中 Bypass 通道的读数据不入 RRB 直接返回以降低延迟，但须满足 5 项严格约束（包括端口为 Native-sized、单通道无交织、单拍/无拆分约束等）。</li>
+</ul>
+</li>
+<li><strong>AXI <code>SLVERR</code> 错误来源</strong>：不可纠 ECC 错误、片上奇偶校验错误（On-chip Parity）、LPDDR3/4 6Gb/12Gb 非法行地址访问、以及被标记为 Poisoned 的事务。</li>
+</ul>
+</li>
+<li><strong>独占访问（Exclusive Access, Section 2.2.9, P.62–63）</strong>：
+<ul>
+<li>由 <code>UMCTL2_EXCL_ACCESS</code> 配置硬件监控器数量，单笔独占访问长度不超过 <strong>128 B</strong> 且须为 2 的幂次并自然对齐。</li>
+<li>在双数据通道（Dual Channel）配置下，监控器数量加倍，且要求 <code>ADDRMAP0.addrmap_dch_bit0</code> 位于 <strong>≥ 128 B 地址边界</strong>，保证单笔独占事务永不跨越双通道交织。</li>
+</ul>
+</li>
+<li><strong>软件一致性、事务投毒与数据通道交织（Section 2.2.10–2.2.12, P.64–66）</strong>：
+<ul>
+<li><strong>Software Coherency</strong>：置 <code>PCFGR_n.rdwr_ordered_en = 1</code> 可强制同端口读写按提交顺序保序执行。</li>
+<li><strong>Transaction Poisoning</strong>：通过 <code>arpoison_n</code> / <code>awpoison_n</code> 边带输入与 <code>POISONCFG</code> / <code>POISONSTAT</code> 寄存器实现问题事务拦截与中断上报（<code>arpoison_intr_n</code> / <code>awpoison_intr_n</code>）。</li>
+<li><strong>Data Channel Interleaving</strong>：在双通道模式下支持将单个 AXI 端口按地址位交织路由至 Channel 0 / Channel 1（通过 <code>PDCH</code> 及 <code>ADDRMAP0</code> 控制）。</li>
+</ul>
+</li>
+</ol>
+<h3 id="2-3-AHB-端口接口（A2X，Section-2-3-P-67–71）">2.3 AHB 端口接口（A2X，Section 2.3, P.67–71）</h3>
+<p>AHB 端口由 <strong>A2X 桥 + XPI</strong> 串联构成，支持 AMBA 2 AHB 与 AHB-Lite：</p>
+<ul>
+<li><strong>Split 模式（<code>UMCTL2_AHB_SPLIT_MODE_n</code>）</strong>：允许在等待读数据或写队列满时发出 <code>SPLIT</code> 响应释放 AHB 总线，待数据就绪后置位 <code>hsplitx_n</code> 唤醒主控。</li>
+<li><strong>写响应模式</strong>：支持 Non-bufferable（写进入 DDRC 后回 OKAY）、Bufferable（早响应）以及根据 <code>hprot[2]</code> 动态切换三种模式。</li>
+<li><strong>EBT（Early Burst Termination）与 Streaming</strong>：正确处理主控提前终止突发（EBT），并支持读写流式预取/缓冲。</li>
+<li><strong>字节序转换（Endian Conversion，Section 2.3.5, P.69–70）</strong>：通过 <code>PCFGC_n.ahb_endianness</code> 支持 <strong>Little-Endian（LE）</strong>、<strong>BE-32（字不变大端）</strong> 与 <strong>BE-A（地址不变大端）</strong> 转换（转换示意 <code>见手册 Section 2.3.5, Figure 2-3 ~ Figure 2-5, Page 70</code>）。</li>
+</ul>
+<h3 id="2-4-端口仲裁器（Port-Arbiter-PA，Section-2-4-P-72–79）">2.4 端口仲裁器（Port Arbiter, PA，Section 2.4, P.72–79）</h3>
+<p>PA 负责在最多 16 个应用端口（含双 RAQ 拆出的 Blue/Red 读端口及可选 SBR 端口）之间裁决送往 HIF 的读写事务：</p>
+<ul>
+<li>读端口裁决流程 <code>见手册 Section 2.4, Figure 2-6, Page 73</code>；</li>
+<li>写端口裁决流程 <code>见手册 Section 2.4, Figure 2-7, Page 74</code>；</li>
+<li>单 HIF 模式（<code>UMCTL2_DUAL_HIF = 0</code>）下的读写切换仲裁 <code>见手册 Section 2.4, Figure 2-8, Page 76</code>。</li>
+</ul>
+<p><strong>多级优先级裁决层次（由高到低）</strong>：</p>
+<ol>
+<li><strong>信用与反压门控（Credit / Stall Gating）</strong>：仅允许 DDRC 对应队列（HPR/LPR/WR）存在可用信用且未被 <code>pa_rmask</code> / <code>pa_wmask</code> 屏蔽的端口参与仲裁。</li>
+<li><strong>独占写锁（Write Exclusive Lock）</strong>：正在执行独占写锁的端口不可被打断。</li>
+<li><strong>页命中锁（Page Match Lock）</strong>：当相邻事务命中同一 DRAM 行时保持授权以减少关页开销，连续授权上限通过 <code>PCCFG.pagematch_limit</code> 配置（最多 4 笔）。<strong>关键设计建议</strong>：在 <strong>DDR4</strong> 模式下应<strong>关闭 Page Match</strong>，因为连续访问同 Bank 同行会频繁触发较长的 <code>tCCD_L</code> 约束而劣化带宽。</li>
+<li><strong>超时与最高紧急度（Timeout / Priority 0）</strong>：包含老化计数器（Aging Counter）减至 0 的端口、超时的 <code>VPR</code> / <code>VPW</code> 事务、以及外部边带紧急信号 <code>arurgent_n</code> / <code>arurgentb_n</code> / <code>arurgentr_n</code> / <code>awurgent_n</code>。</li>
+<li><strong>DDRC 内部流量优先级</strong>：<code>HPR</code> 高于 <code>LPR</code> 与未超时的 <code>VPR</code>。</li>
+<li><strong>端口命令优先级</strong>：
+<ul>
+<li>若 <code>UMCTL2_EXT_PORTPRIO = 1</code>：直接使用 4-bit <code>arqos_n</code> / <code>awqos_n</code>（<strong>数值越大优先级越高</strong>）；</li>
+<li>若 <code>UMCTL2_EXT_PORTPRIO = 0</code>：使用老化计数器高位 <code>[9:5]</code>（<strong>数值越小优先级越高</strong>）。</li>
+</ul>
+</li>
+<li><strong>轮询仲裁（Round-Robin）</strong>：同优先级端口间采用公平轮询。</li>
+</ol>
+<h3 id="2-5-主机接口（HIF，Section-2-5-P-80–96）">2.5 主机接口（HIF，Section 2.5, P.80–96）</h3>
+<p>HIF 是 DDRC 核心的原生命令与数据接口，支持单通道（<code>UMCTL2_DUAL_HIF = 0</code>，读写共用命令口）和 <strong>Dual HIF</strong>（<code>UMCTL2_DUAL_HIF = 1</code>，读/写命令口独立并行；要求启用 Arbiter 且 <code>MEMC_OPT_TIMING = 1</code>）。</p>
+<ol>
+<li><strong>三类信用桶（Credit Buckets）</strong>：
+<ul>
+<li>DDRC 独立维护 <code>HPR</code>、<code>LPR</code>、<code>WR</code> 三个信用计数（对应 <code>hif_hpr_credit</code>、<code>hif_lpr_credit</code>、<code>hif_wr_credit</code>）。</li>
+<li>普通读消耗 1 个 HPR 或 LPR 信用；普通写消耗 1 个 WR 信用；<strong>RMW 事务同时消耗 1 个 LPR 信用和 1 个 WR 信用</strong>。</li>
+</ul>
+</li>
+<li><strong><code>hif_cmd_stall</code> 触发条件（5 类）</strong>：目标队列无信用、输入流水线暂停、地址/命令冲突冻结、刷新/低功耗/维护态阻断、或内部资源临时满。</li>
+<li><strong>三阶段写事务流程（Section 2.5.4, P.86–94）</strong>：
+<ul>
+<li><strong>Phase 1（命令提交）</strong>：主机经 <code>hif_cmd_*</code> 发送写/RMW 命令及地址。</li>
+<li><strong>Phase 2（写指针返回）</strong>：DDRC 通过 <code>hif_wdata_ptr</code> + <code>hif_wdata_ptr_valid</code> 返回写数据缓存指针（<strong>此通道无反压</strong>，主机必须立即接收）。</li>
+<li><strong>Phase 3（写数据发送）</strong>：主机按指针顺序通过 <code>hif_wdata</code> / <code>hif_wdata_mask</code> / <code>hif_wdata_end</code> 发送数据写入 Write Data RAM（外部 RAM 时序 <code>见手册 Section 2.5.4, Figure 2-9, Page 87</code>；无反压全写与带反压部分写时序 <code>见手册 Figure 2-10 ~ Figure 2-11, Pages 88–89</code>）。在 RMW 数据合并期间，DDRC 可拉高 <code>hif_wdata_stall</code> 暂停写数据输入。</li>
+<li><strong>DDR4 / LPDDR4 禁用 DM 时的写/RMW 约束</strong>：当 <code>DBICTL.dm_en = 0</code> 时，掩码写/部分写须按规范转为 RMW 或受 <code>hif_cmd_wdata_mask_full</code> 约束（详细真值规则 <code>见手册 Section 2.5.4, Table 2-6 ~ Table 2-7, Pages 91–94</code>）。</li>
+</ul>
+</li>
+<li><strong>读响应通道（Common Response，Section 2.5.5, P.95–96）</strong>：
+<ul>
+<li>跨不同 <code>hif_rdata_token</code> 允许乱序返回，但<strong>同一 token 内部的所有数据拍必须连续不间断返回</strong>，末拍由 <code>hif_rdata_end</code> 标示（双笔读返回示例 <code>见手册 Section 2.5.5, Figure 2-12, Page 96</code>）。</li>
+</ul>
+</li>
+<li><strong>6Gb / 12Gb 非法地址报错</strong>：当访问 LPDDR3/4 6Gb/12Gb 的非法行地址（高 2 位 <code>11</code>）时，写路径通过 <code>hif_wdata_ptr_addr_err</code>、读路径通过 <code>hif_rdata_addr_err</code> 上报，且不向 DRAM 发出实际破坏性访问。</li>
+</ol>
+<h3 id="2-6-DFI-物理层接口（Section-2-6-P-97–108）">2.6 DFI 物理层接口（Section 2.6, P.97–108）</h3>
+<p>uMCTL2 支持 DFI 3.1 及针对 LPDDR4 的 DFI 4.0 扩展，按 7 个子接口组织：</p>
+<ul>
+<li><strong>1:2 频比数据与相位打包规则</strong>：在 1:2 频比模式下，<strong>Phase 0 / Word 0 置于 DFI 总线的低半部分</strong>，<strong>Phase 1 / Word 1 置于高半部分</strong>；每拍内部字节按小端顺序自低位向高位排列。</li>
+<li><strong>7 大 DFI 子接口要点</strong>：
+<ol>
+<li><strong>Control Interface</strong>：传输 <code>dfi_address</code>、<code>dfi_bank</code>、<code>dfi_bg</code>、<code>dfi_cid</code>、<code>dfi_act_n</code>、<code>dfi_ras_n/cas_n/we_n</code>、<code>dfi_cs</code>、<code>dfi_cke</code>、<code>dfi_odt</code>、<code>dfi_reset_n</code>、<code>dfi_geardown_en</code>。</li>
+<li><strong>Write Data Interface</strong>：传输 <code>dfi_wrdata</code>、<code>dfi_wrdata_en</code>、<code>dfi_wrdata_mask</code>（开启写 DBI 时复用承载 DBI 位），以及 DFI 3.1 片选信号 <code>dfi_wrdata_cs</code>（多 Rank 映射规则 <code>见手册 Section 2.6, Table 2-8, Page 101</code>）。</li>
+<li><strong>Read Data Interface</strong>：传输 <code>dfi_rddata_en</code>、<code>dfi_rddata</code>、<code>dfi_rddata_valid</code>、<code>dfi_rddata_dbi</code> 与 <code>dfi_rddata_cs</code>；要求 PHY 侧读返回延迟满足 <strong><code>tphy_rdlat &lt;= 48</code></strong>（DFI 时钟周期）。</li>
+<li><strong>Update Interface</strong>：支持控制器发起（<code>dfi_ctrlupd_req/ack/ack2</code>）与 PHY 发起（<code>dfi_phyupd_req/type/ack</code>）更新（详见第 4.4 节）。</li>
+<li><strong>Status Interface</strong>：
+<ul>
+<li>PHY 初始化握手：<code>dfi_init_start</code> / <code>dfi_init_complete</code>；</li>
+<li>时钟关断控制：<code>dfi_dram_clk_disable</code>；</li>
+<li>频率切换：<code>dfi_frequency[4:0]</code> 配合初始化握手实现切频（时序 <code>见手册 Section 2.6, Figure 2-13, Page 104</code>）；</li>
+<li>DDR4 CA Parity：<code>dfi_parity_in</code> 输出奇偶位、<code>dfi_alert_n</code> 接收 DRAM 告警。<strong>重要警告</strong>：若开启 CA Parity 但未开启 Retry，读命令发生 Parity 错误可能导致读响应丢失并<strong>引发死锁（需系统复位恢复）</strong>。</li>
+</ul>
+</li>
+<li><strong>Training Interface</strong>：固定宣告 PHY Independent Training Mode（<code>dfi_rdlvl_mode</code> / <code>dfi_rdlvl_gate_mode</code> / <code>dfi_wrlvl_mode</code> 均置 <code>2'b11</code>）。</li>
+<li><strong>Low Power &amp; PHY Master Interface</strong>：<code>dfi_lp_req/wakeup/ack</code>（受 <code>ctl_idle</code> 状态协调）及 <code>dfi_phymstr_req/cs_state/state_sel/type/ack</code>（详见第 4.4、4.7 节）。</li>
+</ol>
+</li>
+</ul>
+<h3 id="2-7-APB-配置接口与寄存器动态分类（Section-2-7-P-109）">2.7 APB 配置接口与寄存器动态分类（Section 2.7, P.109）</h3>
+<ul>
+<li><strong>接口规格</strong>：AMBA 3.0 APB 从接口，固定 <strong>32-bit 数据宽度</strong>、<strong>12-bit 字地址宽度</strong>（实际覆盖多块寄存器地址空间，见第 8 章）；支持 <code>pready</code> 等待周期与 <code>pslverr</code> 错误响应。</li>
+<li><strong>寄存器更新三分类</strong>：
+<ul>
+<li><strong>Static（静态）</strong>：仅可在核心复位期间（<code>core_ddrc_rstn = 0</code>）或特定安全停机窗口写入。</li>
+<li><strong>Dynamic（动态）</strong>：可在正常运行期间任意时刻安全修改。</li>
+<li><strong>Quasi-Dynamic（准动态）</strong>：可在运行期间修改，但须遵循特定分组前提条件，并通过 <strong>SW 握手序列</strong> 原子生效：
+<ol>
+<li>写 <code>SWCTL.sw_done = 1'b0</code>（挂起配置同步，允许修改准动态寄存器）；</li>
+<li>写入目标准动态寄存器（如 <code>DRAMTMG*</code>、<code>ADDRMAP*</code> 等）；</li>
+<li>写 <code>SWCTL.sw_done = 1'b1</code>（提交更新）；</li>
+<li>轮询等待 <strong><code>SWSTAT.sw_done_ack == 1'b1</code></strong>，确认新值已同步生效至核心时钟域。</li>
+</ol>
+</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="第-3-章-地址映射、调度引擎、QoS、片上奇偶校验与旁路（Sections-2-8–2-12-P-110–148）">第 3 章 地址映射、调度引擎、QoS、片上奇偶校验与旁路（Sections 2.8–2.12, P.110–148）</h2>
+<h3 id="3-1-地址映射器（Address-Mapper，Section-2-8-P-110–125）">3.1 地址映射器（Address Mapper，Section 2.8, P.110–125）</h3>
+<p>系统地址经由两级变换最终生成 SDRAM 物理地址（完整转换链路 <code>见手册 Section 2.8, Figure 2-14, Page 110</code>）：</p>
+<ol>
+<li><strong>第一级：系统地址区域重映射（SAR，仅 AXI 端口，Section 2.8.1, P.111–113）</strong>：
+<ul>
+<li>支持配置最多 <strong>4 个升序、不重叠</strong> 的系统地址区域（<code>SARBASE0–3</code> 与 <code>SARSIZE0–3</code>），将离散的系统内存映射（如存在地址空洞的 32-bit/40-bit 空间）压缩拼接为连续的 HIF 线性地址空间（映射示例 <code>见手册 Section 2.8.1, Table 2-9 &amp; Figure 2-15, Page 112</code>）。</li>
+</ul>
+</li>
+<li><strong>第二级：HIF 地址到 SDRAM 物理地址映射（Section 2.8.2–2.8.3, P.113–117）</strong>：
+<ul>
+<li>通过 <code>ADDRMAP0</code> ~ <code>ADDRMAP11</code>（及双通道/3DS 下的 <code>ADDRMAP12</code>）将 HIF 地址位灵活分配至 <strong>CS（Rank）、CID（3DS 逻辑 Rank）、Bank Group（BG）、Bank、Row、Column</strong>（映射关系图 <code>见手册 Section 2.8.3, Figure 2-16, Page 116</code>）。</li>
+<li>核心换算公式：<code>HIF_bit_index = internal_base + ADDRMAP_field_value</code>（各字段设为全 <code>1</code> 时表示该地址位未使用）。</li>
+<li><strong>LPDDR3/4 6Gb &amp; 12Gb 颗粒映射约束</strong>：此类非 2 的幂次容量颗粒要求行地址最高两位满足 <strong><code>Row[MSB : MSB-1] != 2'b11</code></strong>，控制器内部自动检查并截断非法访问。</li>
+</ul>
+</li>
+<li><strong>最优地址交织推荐（Section 2.8.4, Table 2-13 ~ Table 2-16, P.118–124）</strong>：
+<ul>
+<li><strong>DDR4</strong>：优先将 <strong>Bank Group（<code>BG0</code>/<code>BG1</code>）放置在紧邻突发列地址的低位</strong>，使连续大块访问在相邻突发间自动切换 Bank Group，从而把列到列间距从 <code>tCCD_L</code> 缩短为 <code>tCCD_S</code>，最大化有效总线带宽。</li>
+<li><strong>LPDDR4</strong>：推荐将 <strong>Bank 地址位</strong> 合理交织在低位，以规避连续 Masked Write（<code>MWR</code>）在同一 Bank 触发的长间隔 <code>tCCDMW</code>。</li>
+<li>高性能场景通常采用 <code>Row - Rank - Bank - BG - Col</code> 交织布局；低功耗/低并发场景可采用 <code>Rank - Row - Bank - Col</code> 以利于按 Rank 关页或节能。</li>
+</ul>
+</li>
+</ol>
+<h3 id="3-2-事务服务控制与调度引擎（Section-2-9-P-126–136）">3.2 事务服务控制与调度引擎（Section 2.9, P.126–136）</h3>
+<p>DDRC 核心通过 <strong>Read CAM</strong> 与 <strong>Write CAM</strong> 暂存待调度事务，并结合 Bank 状态机实现乱序高效率调度：</p>
+<ol>
+<li><strong>CAM 队列划分</strong>：
+<ul>
+<li><strong>Read CAM</strong>：通过 <code>SCHED.lpr_num_entries</code> 将总 Read CAM 空间划分为 <strong>LPR+VPR 区</strong>（低/可变优先级读）和 <strong>HPR 区</strong>（高优先级读），防止大量低优读耗尽高优读槽位。</li>
+<li><strong>Write CAM</strong>：存放 <code>NPW</code>（普通写）与 <code>VPW</code>（可变优先级写）。</li>
+</ul>
+</li>
+<li><strong>二态存储状态机（Transaction Store FSM，Section 2.9.2, P.128–130）</strong>：
+<ul>
+<li>HPR、LPR、WR 三个存储区各自维护一个 <strong>Normal ↔ Critical</strong> 二态防饿死状态机（状态转换图 <code>见手册 Section 2.9.2, Figure 2-17, Page 129</code>）：
+<ul>
+<li>在 <code>Normal</code> 态下，若队列非空但连续 <code>*_max_starve</code> 周期未获服务（分别由 <code>PERFHPR1.hpr_max_starve</code>、<code>PERFLPR1.lpr_max_starve</code>、<code>PERFWR1.w_max_starve</code> 设定），或出现已超时 VPR/VPW / 外部 <code>hif_go2critical_*</code>，则切入 <code>Critical</code> 态；</li>
+<li>进入 <code>Critical</code> 态后享有最高调度抢占权，持续连续执行 <code>*_xact_run_length</code> 笔事务（或队列排空）后退回 <code>Normal</code> 态。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>读写换向仲裁（Read/Write Switching，Section 2.9.3, P.130–132）</strong>：
+<ul>
+<li>控制器在 <strong>Read Mode</strong> 与 <strong>Write Mode</strong> 之间成批切换以摊销 <code>tWTR</code> / <code>tRTW</code> 总线换向惩罚（读切写与写切读决策流程 <code>见手册 Section 2.9.3, Figure 2-18 ~ Figure 2-19, Pages 131–132</code>）。</li>
+<li><code>SCHED.prefer_write</code> 决定默认偏好方向；<code>SCHED.rdwr_idle_gap</code> 控制空闲多少周期后允许从当前模式主动切换至另一方向。</li>
+</ul>
+</li>
+<li><strong>6 类地址冲突检测与写合并（Address Collisions &amp; Write Combine，Section 2.9.4–2.9.5, P.133–135）</strong>：
+<ul>
+<li>硬件严格检测并维护以下 6 类同地址依赖：<strong>RAW（写后读）</strong>、<strong>WAR（读后写）</strong>、<strong>WAW（写后写）</strong>、<strong>RMW 相关冲突</strong> 等，确保对外呈现严格内存一致性。</li>
+<li><strong>Write Combine</strong>：当新写命中 Write CAM 中同地址旧写（且无中间未决读依赖、非 ECC 冲突场景）时，直接合并数据与掩码，减少多余 DRAM 写命令；可通过 <code>DBG0.dis_wc = 1</code> 关闭。</li>
+</ul>
+</li>
+<li><strong>页策略（Page Policy，Section 2.9.6, P.135–136）</strong>：
+<ul>
+<li>支持 <strong>Open Page（默认）</strong> 与 <strong>Close Page</strong>（<code>SCHED.pageclose = 1</code> 配合 <code>SCHED1.pageclose_timer</code> 空闲关页计时器，超时无同页命中即主动预充电）。</li>
+<li>支持主机经 <code>hif_cmd_autopre</code> 逐笔请求自动预充电（Auto-Precharge）。</li>
+<li>地址冲突场景下的关页优化可由 <code>DBG0.dis_collision_page_opt</code> 控制开关。</li>
+</ul>
+</li>
+</ol>
+<h3 id="3-3-服务质量管理（Quality-of-Service-QoS，Section-2-10-P-137–141）">3.3 服务质量管理（Quality of Service, QoS，Section 2.10, P.137–141）</h3>
+<p>uMCTL2 提供端到端 5 级流量分类与延迟保障体系：</p>
+<table>
+<thead>
+<tr>
+<th>流量方向</th>
+<th>流量类别</th>
+<th>含义与调度特性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>读（Read）</td>
+<td><strong>HPR</strong>（High Priority Read）</td>
+<td>最高优先级读，拥有独立 Read CAM 分区，且可走 Bypass 低延迟路径</td>
+</tr>
+<tr>
+<td>读（Read）</td>
+<td><strong>VPR</strong>（Variable Priority Read）</td>
+<td>带超时计数器（Latency Counter）的可变优先级读；未超时按 LPR 调度，超时后立即升格为最高紧急度（Critical）</td>
+</tr>
+<tr>
+<td>读（Read）</td>
+<td><strong>LPR</strong>（Low Priority Read）</td>
+<td>普通尽力而为（Best-Effort）读</td>
+</tr>
+<tr>
+<td>写（Write）</td>
+<td><strong>VPW</strong>（Variable Priority Write）</td>
+<td>带超时计数器的可变优先级写；超时后立即触发写队列进入 Critical 态抢占总线</td>
+</tr>
+<tr>
+<td>写（Write）</td>
+<td><strong>NPW</strong>（Normal Priority Write）</td>
+<td>普通写</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li><strong>动态 <code>AxQoS</code> 区域映射</strong>：
+<ul>
+<li>每个 AXI 端口通过 <code>PCFGQOS0_n</code> / <code>PCFGQOS1_n</code>（读）与 <code>PCFGWQOS0_n</code> / <code>PCFGWQOS1_n</code>（写）设定 1~2 个 QoS 阈值（<code>rqos_map_level1/2</code>、<code>wqos_map_level1</code>），将 4-bit <code>arqos_n</code> / <code>awqos_n</code> 动态划分为 2~3 个区域，并映射至上述流量类别及对应超时初值（映射示例 <code>见手册 Section 2.10, Figure 2-20, Page 139</code>）。</li>
+</ul>
+</li>
+<li><strong>双 RAQ（Blue / Red 队列）与同 ID 冲突规则</strong>：
+<ul>
+<li>启用 <code>UMCTL2_XPI_USE2RAQ_n</code> 时，读端口拆为 Blue（一般承载 LPR/VPR）与 Red（一般承载 HPR）两个独立队列，各自占用 1 个 PA 读端口；</li>
+<li>当 Blue 与 Red 间出现同 <code>ARID</code> 冲突（BAR / RAB 顺序约束）时，后到请求被阻塞等待前序完成，且<strong>不会提升</strong>前序请求的优先级。</li>
+</ul>
+</li>
+<li><strong>VPR/VPW 超时与队头阻塞（HoL）提权</strong>：
+<ul>
+<li>事务进入队列即开始递减超时计数器；一旦某笔 VPR/VPW 超时，若其被队列前方旧事务阻塞，控制器自动将前方阻塞事务一并提权以避免队头死锁/超时恶化。</li>
+</ul>
+</li>
+<li><strong>边带紧急信号（Urgent）</strong>：
+<ul>
+<li>外部拉高 <code>arurgent_n</code>（或双 RAQ 下的 <code>arurgentb_n</code> / <code>arurgentr_n</code>）或 <code>awurgent_n</code> 时，直接将该端口在 PA 提至最高 <strong>Priority 0</strong>，并在核心侧拉高 <code>hif_go2critical_hpr/lpr/wr</code> 强制切入 Critical 状态。</li>
+</ul>
+</li>
+</ol>
+<h3 id="3-4-片上奇偶校验（On-chip-Parity，Section-2-11-P-142–146）">3.4 片上奇偶校验（On-chip Parity，Section 2.11, P.142–146）</h3>
+<p>片上奇偶校验用于保护控制器内部数据与地址通路（<strong>仅支持 AXI 配置</strong>），可检测任意奇数位翻转（不可定位/纠错），并与 ECC 形成<strong>端到端重叠保护（Overlapped Protection）</strong>（两者可独立使能，但未开 ECC 时部分联动功能不可用）：</p>
+<ol>
+<li><strong>写数据奇偶校验（Section 2.11.1, P.142–143）</strong>：
+<ul>
+<li>边带信号 <code>wparity_n[UMCTL2_PORT_NBYTES_n-1:0]</code>，每字节 1 bit，由 <code>OCPARCFG0.write_data_parity_mode</code> 独立使能两级检查：
+<ul>
+<li><strong>Input Check（AXI 接口处）</strong>：不终止 parity（继续透传向下游）；出错触发中断 <code>par_wdata_in_err_intr_n</code>（<code>OCPARCFG0.par_wdata_in_err_intr_en</code>）并在 AXI 写响应通道返回 <code>SLVERR</code>（<code>OCPARCFG0.par_wdata_slverr_en</code>），不记录失败地址。因 uMCTL2 将所有 AXI 写按 bufferable 提前响应，故写 <code>SLVERR</code> 仅反映 Input Check。</li>
+<li><strong>Output Check（DFI 前、ECC 编码器后）</strong>：先编 ECC 再经一级流水检查并终止 parity，与 ECC 重叠覆盖；出错触发中断 <code>par_wdata_out_err_intr</code>（不报 <code>SLVERR</code>），记录<strong>最后一次</strong>失败地址与字节位置至 <code>OCPARWLOG0</code> / <code>OCPARWLOG1</code>；若使能 ECC 则<strong>故意破坏该拍 ECC 校验位</strong>（数据仍写入 DRAM，需软件重试）。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>读数据奇偶校验（Section 2.11.2, P.143–144）</strong>：
+<ul>
+<li><strong>Parity Generation</strong>（<code>见手册 Section 2.11.2.1, Figure 2-21, Page 144</code>）：与 ECC 解码器处于同一流水级；1-bit ECC 纠错时同步修正 parity，2-bit 不可纠错时可由 <code>OCPARCFG0.read_data_parity_with_uncorr_ecc</code> 控制故意写入非法 parity。</li>
+<li><strong>Parity Check（AXI 接口处）</strong>：由 <code>OCPARCFG0.read_data_parity_mode</code> 使能；出错返回 <code>SLVERR</code> + 中断 <code>par_rdata_err_intr</code>，失败字节记入 <code>par_rdata_log_*</code>（多端口并发取<strong>低索引端口优先</strong>）。</li>
+</ul>
+</li>
+<li><strong>RMW、地址校验与外部 SRAM 保护（Section 2.11.3–2.11.5, P.144–145）</strong>：
+<ul>
+<li><strong>RMW</strong>：读阶段若遇不可纠 ECC 错，按配置破坏读 parity 进而连锁破坏写阶段 ECC（即使关闭 parity，控制器在 RMW 读遇不可纠错时仍会直接破坏写 ECC）。</li>
+<li><strong>Address Parity</strong>：整条 <code>araddr</code>/<code>awaddr</code> 共享 1-bit <code>arparity</code>/<code>awparity</code>，在 XPI 处校验终止并复用 Transaction Poisoning 机制（<code>OCPARCFG0.address_parity_mode</code>），出错回 <code>SLVERR</code>、触发 <code>par_waddr/raddr_err_intr_n</code> 并记录最后一次完整地址与端口号。</li>
+<li><strong>Embedded SRAM</strong>：外部读写 RAM 附带字节奇偶信号（<code>wdataram_din/dout_par</code>、<code>rdataram_din/dout_par_n</code>），由控制器写入、外部 RAM 保持并回传检查。</li>
+</ul>
+</li>
+<li><strong>Parity Poisoning 错误注入（Section 2.11.6, P.145–146）</strong>：
+<ul>
+<li><code>OCPARCFG1.par_poison_en</code> 使能，指定 1 个字节（<code>par_poison_byte_num</code>）及 3 个可组合注入点（读 DFI 生成后、读 AXI 检查后、写 AXI 检查前）。</li>
+<li>支持 <strong>Continuous</strong>（每拍注入）与 <strong>Trigger</strong>（<code>OCPARCFG3.par_poison_data_pattern1</code> 紧随 <code>OCPARCFG2.par_poison_data_pattern0</code> 出现时注入，对齐示例 <code>见手册 Section 2.11.6, Figure 2-22, Page 146</code>）两种模式；<strong>仅支持 FBW 模式</strong>。</li>
+</ul>
+</li>
+</ol>
+<h3 id="3-5-旁路操作（Bypass-Operation，Section-2-12-P-147–148）">3.5 旁路操作（Bypass Operation，Section 2.12, P.147–148）</h3>
+<p>Bypass 专为<strong>高优先级读（HPR）</strong>提供绕过常规 CAM/调度流水线的超低延迟捷径（需要 coreConsultant 勾选 Enable Bypass 且运行时 <code>DBG0.disable_act_bypass = 0</code>、<code>DBG0.disable_rd_bypass = 0</code>；两条路径对比 <code>见手册 Section 2.12, Figure 2-23, Page 147</code>）：</p>
+<ul>
+<li><strong>两条旁路类型</strong>：
+<ol>
+<li><strong>Activate Bypass</strong>：HPR 命中已关闭页时，直接经 Bypass Engine 发出 <code>ACT</code> 命令，同时该读事务仍进入 Read CAM，后续 <code>RD</code> 命令走常规调度发出。</li>
+<li><strong>Read Bypass</strong>：HPR 命中已打开页时，直接经 Bypass Engine 发出 <code>RD</code> 命令，完全省去 CAM 排队周期。</li>
+</ol>
+</li>
+<li><strong>延迟收益</strong>：空载条件下，穿过 DDRC 的延迟从 CAM 路径的 <strong>4–5 周期</strong>（取决于是否开 ECC）降至 Bypass 路径的 <strong>2–3 周期</strong>，直接节省 <strong>2 个控制器周期</strong>（详见附录 <code>Table B-3, Page 1229</code>）。</li>
+<li><strong>旁路阻塞条件</strong>：当控制器处于 Write 模式、正在执行关键维护操作（Refresh、ZQ 校准、MRW/MRR、Critical Precharge）、正在处理地址冲突、或正在执行 DFI Control Update 时，自动禁止旁路并回退至正常 CAM 路径。</li>
+</ul>
+<hr>
+<h2 id="第-4-章-SDRAM-协议控制、初始化、时序约束与低功耗管理（Sections-2-13–2-23-P-149–242）">第 4 章 SDRAM 协议控制、初始化、时序约束与低功耗管理（Sections 2.13–2.23, P.149–242）</h2>
+<h3 id="4-1-突发模式与位宽缩放（Burst-Mode-Operation，Section-2-13-P-149–158）">4.1 突发模式与位宽缩放（Burst Mode Operation，Section 2.13, P.149–158）</h3>
+<ol>
+<li><strong>总线位宽选择（Section 2.13.1, P.149）</strong>：
+<ul>
+<li>运行时通过 <code>MSTR.data_bus_width</code> 相对配置参数 <code>MEMC_DRAM_DATA_WIDTH</code> 选择 <strong>Full（FBW）</strong>、<strong>Half（HBW）</strong> 或 <strong>Quarter（QBW）</strong> 总线位宽（HBW 要求位宽为 2 字节倍数；QBW 要求 <code>MEMC_QBUS_SUPPORT = 1</code> 且位宽为 4 字节倍数）。</li>
+<li>HIF 侧始终维持全位宽传输，由控制器自动将数据拆包/拼装至 DFI 有效字节；uMCTL2 <strong>不支持</strong> <code>dfi_data_byte_disable</code>，须在 PHY 中手动关闭未使用的字节通道（例如 Synopsys PHY 中置 <code>DXnGCR.DXEN = 0</code>）。</li>
+</ul>
+</li>
+<li><strong>允许突发长度与拆分公式（Section 2.13.2, Table 2-19 ~ Table 2-24, P.149–154）</strong>：
+<ul>
+<li><code>MEMC_BURST_LENGTH</code>（4 / 8 / 16）决定 FBW 模式下单笔正常 HIF 事务对应的数据量；实际 DFI/SDRAM 突发长度由 <code>MSTR.burst_rdwr[3:0]</code> 指定（<code>0001</code> = BL2，<code>0010</code> = BL4，<code>0100</code> = BL8，<code>1000</code> = BL16）。</li>
+<li>单笔全读写在 DFI 上拆分的背靠背 SDRAM 命令数：<p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>SDRAM 命令数</mtext><mo>=</mo><mfrac><mtext>MEMC_BURST_LENGTH</mtext><mtext>DFI_BL</mtext></mfrac><mo>×</mo><mtext>BusWidthFactor</mtext><mspace width="1em"/><mo stretchy="false">(</mo><mtext>FBW</mtext><mo>=</mo><mn>1</mn><mo separator="true">,</mo><mtext> HBW</mtext><mo>=</mo><mn>2</mn><mo separator="true">,</mo><mtext> QBW</mtext><mo>=</mo><mn>4</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\text{SDRAM 命令数} = \frac{\text{MEMC\_BURST\_LENGTH}}{\text{DFI\_BL}} \times \text{BusWidthFactor} \quad (\text{FBW}=1,\ \text{HBW}=2,\ \text{QBW}=4)
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">SDRAM </span><span class="mord cjk_fallback">命令数</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.3793em;vertical-align:-0.996em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3833em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">DFI_BL</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.7em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">MEMC_BURST_LENGTH</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.996em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">BusWidthFactor</span></span><span class="mspace" style="margin-right:1em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord">FBW</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">HBW</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">QBW</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4</span><span class="mclose">)</span></span></span></span></span></p>
+拆分期间不对同 Bank 插发其他命令且不对同 Rank 发刷新（允许对其他 Rank 发刷新）。若公式结果 <code>&lt; 1</code> 则该组合非法。</li>
+<li><strong>Partial Write / Partial Read</strong>：Partial Write 为半数 HIF 拍（由 <code>hif_wdata_end</code> 标示，须按 SDRAM BL 对齐），<code>UMCTL2_PARTIAL_WR = 1</code> 时命令数减半（最少 1 笔）；Partial Read（<code>hif_cmd_length</code> 标示，无需对齐）命令数减半。</li>
+<li><strong>1:2 频比下的 BL4 限制（Section 2.13.2.1, P.154）</strong>：仅适用于 <code>MEMC_BURST_LENGTH = 8</code>；DDR3/DDR4 禁止同器件背靠背 BL4/BC4 读（仅跨 Rank 有收益）；DDR2 同 Bank 连续 BL4 读最小间隔为 <strong>4 个 SDRAM 时钟</strong>（需 2 个核周期重调度）。</li>
+</ul>
+</li>
+<li><strong>Burst Chop（Section 2.13.2.2, P.155）</strong>：
+<ul>
+<li>仅限 DDR3/DDR4，由 <code>MSTR.burstchop = 1</code> 开启 OTF BC4/BC8（不支持固定 BC4，且 <code>MSTR.burst_rdwr</code> 必须为 <code>0100</code> BL8）。</li>
+<li>读 BC 仅在 HIF-only（<code>UMCTL2_INCL_ARB = 0</code>）、FBW、<code>MEMC_BURST_LENGTH = 8/16</code> 下生效；写 BC 仅在 <code>UMCTL2_PARTIAL_WR = 1</code> 且 <code>CRCPARCTL1.crc_enable = 0</code> 时生效。</li>
+</ul>
+</li>
+<li><strong>Sequential / Interleaved 寻址顺序（Section 2.13.3, Table 2-25 ~ Table 2-31, P.155–158）</strong>：
+<ul>
+<li>由 <code>MSTR.burst_mode</code> 控制（仅 <code>UMCTL2_INCL_ARB = 0</code> 时有效；多端口模式自动采用透明固定序列）。写操作在 DFI 上<strong>始终对齐发送</strong>；读操作支持非对齐起始字并按请求序返回。LPDDR3/LPDDR4 仅支持 Sequential（且 LPDDR4 要求 <code>HIF[1:0] = 2'b00</code>）。</li>
+</ul>
+</li>
+</ol>
+<h3 id="4-2-刷新控制（Refresh-Controls，Section-2-14-P-159–163）">4.2 刷新控制（Refresh Controls，Section 2.14, P.159–163）</h3>
+<p>刷新模式由 <code>RFSHCTL3.dis_auto_refresh</code> 选择：<code>0</code> = 硬件自动刷新，<code>1</code> = 软件直接触发刷新。</p>
+<ol>
+<li><strong>软件直接请求刷新（Section 2.14.1, P.159–160）</strong>：
+<ul>
+<li>置 <code>dis_auto_refresh = 1</code> 后，控制器先以 Critical Refresh 排清内部积压刷新并清零刷新定时器；</li>
+<li>软件在 <code>DBGSTAT.rank*_refresh_busy == 0</code> 时置位 <code>DBGCMD.rank*_refresh = 1</code>（接受后自清零）；每 Rank 内置 <strong>9-entry 刷新队列</strong>，队列满时多余写入被丢弃。DDR4 FGR 模式下进自刷新前须保证总刷新次数为 2（Fixed 2x）或 4（Fixed 4x）的整数倍。</li>
+</ul>
+</li>
+<li><strong>自动刷新（Section 2.14.2, P.160–163）</strong>：
+<ul>
+<li><strong>单次刷新（Single Refresh）</strong>：<code>RFSHCTL0.refresh_burst = 0</code>，每过一个 <code>tREFI</code>（<code>RFSHTMG.t_rfc_nom_x32</code>）立即发 1 次 REF，单次最坏延迟最小。</li>
+<li><strong>突发刷新（Burst Refresh）</strong>：<code>refresh_burst &gt; 0</code> 时每次成批发送 <code>refresh_burst + 1</code> 次刷新以摊销关页/开页开销。最大批量：常规及 LPDDR2/3/4 Per-bank 为 <strong>8 次</strong>（<code>refresh_burst = 7</code>）；DDR4 FGR Fixed 2x 为 <strong>16 次</strong>；Fixed 4x 为 <strong>32 次</strong>。</li>
+<li><strong>多 Rank 刷新错峰</strong>：通过 <code>RFSHCTL1/2.refresh_timer0~3_start_value_x32</code> 为各 Rank 设置不同的计时初值，避免所有 Rank 同时进入刷新而导致总线长时间卡顿。</li>
+<li><strong>推测刷新（Speculative Refresh，Section 2.14.2.2.1）</strong>：在 Burst Refresh 下若至少积压 1 次刷新且控制器空闲超过 <code>RFSHCTL0.refresh_to_x32</code>，自动趁空闲提前发射刷新并消减积压；若新读写在关页阶段到达则立即中止推测刷新。临界抢占阈值由 <code>RFSHCTL0.refresh_margin</code> 设定。</li>
+<li><strong>Per-bank Refresh（LPDDR2/3/4，Section 2.14.2.3）</strong>：<code>RFSHCTL0.per_bank_refresh = 1</code>，并将 <code>RFSHTMG.t_rfc_nom_x32</code> / <code>t_rfc_min</code> 设为 <code>tREFIpb</code> / <code>tRFCpb</code>；刷新单个 Bank 时其他 Bank 仍可正常读写。LPDDR4 下按严格顺序轮询刷新，且不支持单条命令同时对多 Rank 发 Per-bank Refresh。</li>
+<li><strong>Fine Granularity Refresh（FGR，DDR4 专用，Section 2.14.2.4）</strong>：由 <code>RFSHCTL3.refresh_mode</code> 与 MR3 <code>A[8:6]</code> 配合配置：<code>000</code> = Fixed 1x、<code>001</code> = Fixed 2x、<code>010</code> = Fixed 4x（<strong>不支持</strong> On-the-Fly <code>101</code>/<code>110</code>）。须在初始化或 Self-Refresh 期间切换，且必须同步更新 <code>INIT4.emr3</code>（退出 SR 时控制器自动用 <code>INIT4.emr3</code> 写回 MR3）。Fixed 2x/4x 下禁止 MPR 读写与 TCR 温度控制刷新，且要求 <code>refresh_timer*_start_value_x32 &lt; RFSHTMG.t_rfc_nom_x32</code>。</li>
+</ul>
+</li>
+</ol>
+<h3 id="4-3-ZQ-阻抗校准（ZQ-Calibration，Section-2-15-P-164–168）">4.3 ZQ 阻抗校准（ZQ Calibration，Section 2.15, P.164–168）</h3>
+<p>发送 ZQ 命令前控制器自动预充所有 Bank 并满足 <code>tRP</code>，校准窗口期间停止发新命令：</p>
+<ul>
+<li><strong>DDR3 / DDR4（Section 2.15.1）</strong>：上电执行 <strong>ZQCL</strong>（等待 <code>INIT5.dev_zqinit_x32</code> = <code>tZQinit</code>）；SR / DDR4 MPSM 退出时若 <code>ZQCTL0.dis_srx_zqcl = 0</code> / <code>dis_mpsmx_zqcl = 0</code> 自动发 ZQCL（等待 <code>ZQCTL0.t_zq_long_nop</code> = <code>tZQOPER</code>；Shared-AC 下 <code>dis_mpsmx_zqcl</code> 必设 <code>1</code>）；运行期周期性发 <strong>ZQCS</strong>（等待 <code>ZQCTL0.t_zq_short_nop</code> = <code>tZQCS</code>）。</li>
+<li><strong>LPDDR2 / LPDDR3（Section 2.15.2）</strong>：通过写 <strong>MR10</strong> 执行：<code>ZQInit = 0xFF</code>、<code>ZQCL = 0xAB</code>、<code>ZQCS = 0x56</code>、<code>ZQReset = 0xC3</code>（等待 <code>ZQCTL1.t_zq_reset_nop</code>）。不建议软件绕过校准引擎经 MR 接口手发。</li>
+<li><strong>LPDDR4（Section 2.15.3，时序 <code>见手册 Figure 2-24, Page 166</code>）</strong>：通过 MPC 命令先发 <strong>ZQCal Start</strong>（等待 <code>ZQCTL0.t_zq_long_nop</code> = <code>tZQCAL</code>），再发 <strong>ZQCal Latch</strong>（等待 <code>ZQCTL0.t_zq_short_nop</code> = <code>tZQLAT</code>）。在 <code>tZQCAL</code> 未结束前禁止修改 <code>MR3:OP[0]</code>（PU-Cal）、<code>MR3:OP[5:3]</code>（PDDS）或 <code>MR11:OP[2:0]</code>（DQ-ODT）；修改时须借由 SR1 → MRW → SRPD（同步调 <code>rd2wr</code> / <code>diff_rank_wr_gap</code>）→ SR2 触发 ZQCal → 退 SR 的标准流程。</li>
+<li><strong>自动与软件触发（Section 2.15.4–2.15.5）</strong>：
+<ul>
+<li>自动周期触发：<code>ZQCTL0.dis_auto_zq = 0</code>，周期由 <code>ZQCTL1.t_zq_short_interval_x1024</code> 设定；</li>
+<li>软件触发 ZQCS：<code>dis_auto_zq = 1</code>，轮询 <code>DBGSTAT.zq_calib_short_busy == 0</code> 后写 <code>DBGCMD.zq_calib_short = 1</code>；</li>
+<li>软件触发 ZQ Reset（LPDDR2/3/4）：轮询 <code>ZQSTAT.zq_reset_busy == 0</code> 后写 <code>ZQCTL2.zq_reset = 1</code>。</li>
+</ul>
+</li>
+</ul>
+<h3 id="4-4-DFI-Update-与-PHY-Master-接口（Sections-2-16–2-17-P-169–174）">4.4 DFI Update 与 PHY Master 接口（Sections 2.16–2.17, P.169–174）</h3>
+<ol>
+<li><strong>MC 发起更新（<code>dfi_ctrlupd_req</code> / <code>ack</code>，Section 2.16.1, P.169–170）</strong>：
+<ul>
+<li><strong>自动模式（<code>DFIUPD0.dis_auto_ctrlupd = 0</code>）</strong>：在控制器空闲（CAM 空、RT/MR 流水线空）时触发，或超时后强制停发新请求并触发；间隔由 <code>DFIUPD1.dfi_t_ctrlupd_interval_min/max_x1024</code> 控制；<code>DFIUPD0.dis_auto_ctrlupd_srx = 0</code> 时可根据 <code>ctrlupd_pre_srx</code> 在 SR 退出前/后自动发起。</li>
+<li><strong>软件模式（<code>dis_auto_ctrlupd = 1</code>）</strong>：在 <code>DBGSTAT.ctrlupd_busy == 0</code> 时写 <code>DBGCMD.ctrlupd = 1</code>。</li>
+</ul>
+</li>
+<li><strong>PHY 发起更新（<code>dfi_phyupd_req</code> / <code>type</code> / <code>ack</code>，Section 2.16.2, P.170–171）</strong>：
+<ul>
+<li>由 <code>DFIUPD2.dfi_phyupd_en</code> 使能；控制器在规定时间内暂停 DFI 通道并拉高 <code>dfi_phyupd_ack</code>（防死锁规则：<code>dfi_ctrlupd_req = 1</code> 期间不回 <code>dfi_phyupd_ack</code>）。</li>
+<li>支持的最大响应时间 <code>tPHYUPD_RESP</code>（以 DFI/核心时钟计）：
+<ul>
+<li>非 DDR4/LPDDR4：<strong>128 周期</strong>（1:1）/ <strong>64 周期</strong>（1:2）；</li>
+<li>DDR4 / LPDDR4：<strong>256 周期</strong>（1:1）/ <strong>128 周期</strong>（1:2）。</li>
+</ul>
+</li>
+<li>注意：与大批量 Burst Refresh 联用可能推迟刷新导致 <code>tRFCmax</code> 违例，应酌情减小 <code>refresh_burst</code>；门控核时钟期间无法保障 <code>tPHYUPD_RESP</code>。</li>
+</ul>
+</li>
+<li><strong>PHY Master 接口（<code>dfi_phymstr_*</code>，Section 2.17, P.172–174）</strong>：
+<ul>
+<li>由 <code>DFIPHYMSTR.dfi_phymstr_en</code> 使能，允许 PHY 临时接管 DRAM 总线执行定期重训练（如 LPDDR4 DQS 振荡器校准）。</li>
+<li>uMCTL2 仅支持将 DRAM 置于 <strong>Self-Refresh</strong> 移交总线（不支持 IDLE 态移交），通过 6 步握手快速响应（不排空 CAM 直接关页、补齐必需刷新后进 SR 并拉高 <code>dfi_phymstr_ack</code>；目标 <code>tphymstr_resp = 8k</code> 周期）。</li>
+<li><strong>LPDDR4 特性（Section 2.17.1）</strong>：LPDDR4 按 DFI 4.0 需进入 <strong>SR（CKE=1）</strong> 而非 <strong>SRPD（CKE=0）</strong>，支持 <code>IDLE → SR → IDLE</code> 及 <code>SRPD → SR → SRPD</code>（软件 SR 期间需设 <code>PWRCTL.lpddr4_sr_allowed = 1</code> 允许此转换）。</li>
+</ul>
+</li>
+</ol>
+<h3 id="4-5-SDRAM-初始化序列与-DIMM-支持（Section-2-18-P-175–183）">4.5 SDRAM 初始化序列与 DIMM 支持（Section 2.18, P.175–183）</h3>
+<p>所有初始化寄存器 <code>INIT0</code>~<code>INIT7</code> 与 <code>DRAMTMG3</code> 须在释放 <code>core_ddrc_rstn</code> 前配置完毕（若由 PHY 接管初始化则置 <code>INIT0.skip_dram_init</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>协议标准</th>
+<th>核心初始化序列与关键寄存器</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DDR2（2.18.1）</strong></td>
+<td><code>pre_cke</code> (≥200µs) → CKE=1 (<code>post_cke</code> ≥400ns) → PREA → EMR2 → EMR3 → EMR(开 DLL) → MR(复位 DLL) → PREA → 9×REF → MR(清 DLL 复位位)</td>
+</tr>
+<tr>
+<td><strong>DDR3（2.18.2）</strong></td>
+<td><code>dfi_reset_n=0</code> (<code>dram_rstn_x1024</code> ≥200µs) → <code>pre_cke</code> (≥500µs) → CKE=1 (<code>post_cke</code> ≥<code>tXPR</code>) → MR2 → MR3 → MR1 → MR0 (<code>t_mod</code>) → ZQCL (<code>dev_zqinit_x32</code>, 确保总等待 &gt; <code>tDLLK</code>)</td>
+</tr>
+<tr>
+<td><strong>DDR4（2.18.3）</strong></td>
+<td>同 DDR3 前 4 步 → MR3 → MR6 (<code>INIT7.mr6</code>) → MR5 (<code>INIT6.mr5</code>) → MR4 (<code>INIT6.mr4</code>) → MR2 (<code>INIT4.emr2</code>) → MR1 (<code>INIT3.emr</code>) → MR0 (<code>INIT3.mr</code>, <code>t_mod</code>) → ZQCL (<code>dev_zqinit_x32</code>, &gt; <code>tDLLK</code>)</td>
+</tr>
+<tr>
+<td><strong>mDDR（2.18.4）</strong></td>
+<td>CKE=1 稳定时钟 → <code>post_cke</code> (≥200µs) → PREA → 8×REF → MR → EMR</td>
+</tr>
+<tr>
+<td><strong>LPDDR2/3（2.18.5）</strong></td>
+<td>CKE=0 (<code>pre_cke</code> + <code>min_stable_clock_x1</code> ≥5 clk) → CKE=1 (<code>post_cke</code> ≥200µs) → MRW63 Reset → 等 <code>idle_after_reset_x32</code> (≥1µs) &amp; <code>max_auto_init_x1024</code> (≤10µs) → MRW10 ZQInit (<code>0xFF</code>) → <code>dev_zqinit_x32</code> → MR2/MR1/MR3 (<code>t_mrw</code>) → 多次 REF</td>
+</tr>
+<tr>
+<td><strong>LPDDR4（2.18.6）</strong></td>
+<td><code>dfi_reset_n</code>/<code>dfi_reset_n_ref</code>=0 (≥200µs) → 释放 <code>dfi_reset_n_ref</code> 等 <code>dfi_reset_n_in=1</code> → 释放 <code>dfi_reset_n</code> → <code>pre_cke</code> (≥2ms) → CKE=1 (<code>post_cke</code> ≥2µs) → MR13/MR1/MR2/MR3 → 握手 <code>init_mr_done_out/in</code> → ZQCal Start (<code>t_zq_long_nop</code>) → ZQCal Latch (<code>t_zq_short_nop</code>) → 多次 REF</td>
+</tr>
+</tbody>
+</table>
+<p><strong>DIMM 专项支持（Section 2.18.7, P.180–183）</strong>：</p>
+<ul>
+<li><strong>Multi-rank Address Mirroring（<code>DIMMCTL.dimm_addr_mirr_en</code>）</strong>：自动对奇 Rank 硬件初始化 MRS（DDR4 含运行期自动 MRS）交换位对：DDR3 交换 <code>(A3,A4),(A5,A6),(A7,A8),(BA0,BA1)</code>；DDR4 额外交换 <code>(A11,A13),(BG0,BG1)</code>（x16 无 BG1）。</li>
+<li><strong>Staggered CS（<code>DIMMCTL.dimm_stagger_cs_en</code>）</strong>：DDR3 RDIMM 防止全 CS=0 误触发 RCD 控制字写（奇偶 Rank 分发）；DDR4 RDIMM/LRDIMM 要求单 CS 有效，逐 Rank 分别发 MRS。</li>
+<li><strong>MR7 Accesses（DDR4 RDIMM/LRDIMM）</strong>：通过 <code>MRCTRL0</code> 写 MR7 配置 RCD/DB 控制字；初始化前可置 <code>MRCTRL0.sw_init_int = 1</code> 暂停 SDRAM 初始化以便软件先行配置 MR7。</li>
+<li><strong>Output Inversion（<code>DIMMCTL.dimm_output_inv_en</code>）</strong>：DDR4 RDIMM/LRDIMM 强烈建议始终置 <code>1</code>，硬件自动区分 A-side / B-side（经 BG1/镜像奇 Rank 的 BG0）并分两步发反相 MRS；仅当颗粒实际存在 A17 引脚时才置 <code>DIMMCTL.mrs_a17_en = 1</code> 以免 CA Parity 算错。</li>
+</ul>
+<h3 id="4-6-动态-SDRAM-时序约束（Section-2-19-P-184–193）">4.6 动态 SDRAM 时序约束（Section 2.19, P.184–193）</h3>
+<ul>
+<li><strong>读写延迟定义</strong>：DDR2 <code>RL=CL+AL, WL=CL-1+AL</code>；DDR3 <code>RL=CL+AL, WL=CWL+AL</code>；DDR4 <code>RL=CL+AL+PL, WL=CWL+AL+PL</code>；mDDR <code>RL=CL, WL=1</code>；LPDDR2/3/4 直接在 MR 定义。</li>
+<li><strong>1:2 频比 DFI 总线槽位限制（P.185）</strong>：所有 <code>RD</code>/<code>WR</code>/<code>ACT</code> 命令固定发在 DFI 低半总线（偶 SDRAM 周期），其余命令发在高半总线（奇 SDRAM 周期），可能导致部分相邻命令实际间隔比寄存器值多出 1 个 SDRAM 周期。</li>
+<li><strong>三级动态约束总览</strong>：
+<ol>
+<li><strong>Bank 级约束（Section 2.19.1, Table 2-32, P.185–188）</strong>：由每 Bank 独立状态机（BSM）强制执行，覆盖 <code>t_rc</code>、<code>t_rp</code>、<code>t_ras_min/max</code>、<code>t_rcd</code>、<code>wr2pre</code>、<code>rd2pre</code>（如 DDR3/4 为 <code>AL + max(tRTP, 4)</code>，LPDDR4 为 <code>BL/2 + max(tRTP, 8) - 8</code>）、<code>t_ccd</code>/<code>t_rrd</code>/<code>wr2rd</code>；DDR4 增加 Bank Group 短时序 <code>DRAMTMG9.t_ccd_s/t_rrd_s/wr2rd_s</code>；LPDDR4 增加 <code>DRAMTMG13.t_ccd_mw/t_ppd</code>。
+<ul>
+<li><strong><code>DRAMTMG4.t_rcd = 1</code> 限制</strong>：配为 1 时，1:1 实际间隔为 2 周期、1:2 实际间隔为 4 个 SDRAM 周期（建议 DDR2/3/4 合理选取 AL 规避）。</li>
+</ul>
+</li>
+<li><strong>Rank 级约束（Section 2.19.2, Table 2-33, P.188–189）</strong>：<code>RFSHTMG.t_rfc_nom_x32</code>、<code>t_rfc_min</code>、<code>DRAMTMG0.t_faw</code>（4-bank 器件设为 <code>0x1</code>）。</li>
+<li><strong>Global 全局约束（Section 2.19.3, Table 2-34, P.189–190）</strong>：<code>DRAMTMG2.rd2wr/write_latency/read_latency</code>、<code>DFITMG0.dfi_tphy_wrlat/dfi_tphy_wrdata/dfi_t_rddata_en/dfi_t_ctrl_delay</code>、<code>DRAMTMG1.t_xp</code>、<code>DRAMTMG5.t_cke</code>、<code>DRAMTMG3.t_mrd/t_mod</code>。</li>
+</ol>
+</li>
+<li><strong>DDR4 CAL 模式（Section 2.19.5, P.191–192）</strong>：通过 <code>INIT6.mr4[8:6]</code> 与 <code>DFITMG1.dfi_t_cmd_lat</code>（<code>0,3,4,5,6,8</code>）支持 <strong>PHY CAL</strong>（<code>dfi_t_cmd_lat=0</code>）与 <strong>uMCTL2 CAL</strong>（<code>dfi_t_cmd_lat=tCAL</code>）；须在初始化/SR/MPSM 下切换，<code>t_mrd/t_mod</code> 须加 CAL（uMCTL2 CAL 下 <code>dfi_t_rddata_en</code>、<code>dfi_t_phy_wrlat</code>、<code>wr/rd_odt_delay</code> 亦须加 CAL）。</li>
+<li><strong>DDR4 / LPDDR4 Preamble 与 Postamble（Section 2.19.6, P.192–193）</strong>：DDR4-2400+（仅 1:2）启用 2tCK 写前导码（<code>DRAMTMG9.ddr4_wr_preamble = 1</code>）时，若开 CRC 须禁 <code>tCCD=6</code>，且须同步增调 <code>tWTR_L/S</code>、<code>tWR</code>、<code>tRTP</code>、<code>CWL</code>、<code>rd2wr</code> 与 <code>RANKCTL.diff_rank_wr_gap</code>；LPDDR4 选用 1.5tCK 读/写后导码时须相应增调 <code>diff_rank_rd/wr_gap</code>。</li>
+</ul>
+<h3 id="4-7-低功耗特性、时钟-电源关断与快速切频（Section-2-20-P-194–231）">4.7 低功耗特性、时钟/电源关断与快速切频（Section 2.20, P.194–231）</h3>
+<ol>
+<li><strong>SDRAM 低功耗模式（Section 2.20.1, P.196–208）</strong>：
+<ul>
+<li><strong>Precharge Power-Down（PD）</strong>：<code>PWRCTL.powerdown_en = 1</code>，空闲 <code>PWRTMG.powerdown_to_x32</code> 后自动关所有页并进 PD（可选触发 DFI LP <code>DFILPCFG0.dfi_lp_en_pd</code>）；刷新或新请求到达自动退出（DDR3 慢退配 <code>t_xp = tXPDLL</code>）。</li>
+<li><strong>Self-Refresh（SR）</strong>：四入口优先级 <strong>PHY Master &gt; SW（<code>PWRCTL.selfref_sw</code>）&amp; HWLP（并列，双进须双出）&gt; Auto（<code>PWRCTL.selfref_en</code>, <code>PWRTMG.selfref_to_x32</code>）</strong>。<code>STAT.selfref_type</code> 区分自动（<code>2'b11</code>）与 SW/HWLP（<code>2'b10</code>）。
+<ul>
+<li><strong>LPDDR4 SR 状态机</strong>（<code>见手册 Section 2.20.1.2, Figure 2-25 &amp; Table 2-35, Page 199</code>）：<code>Idle (00) → SR1 (01, CKE=1) → SRPD (10, CKE=0) → SR2 (11, CKE=1) → Idle (00)</code>，置 <code>PWRCTL.stay_in_selfref = 1</code> 可驻留 SR1/SR2 执行 MR 访问。</li>
+<li><strong>DDR4 SR 退出精细时序</strong>：分别受 <code>DRAMTMG8.t_xs_dll_x32</code>（需 DLL 锁定命令）、<code>t_xs_x32</code>、<code>t_xs_fast_x32</code>（ZQ）、<code>t_xs_abort_x32</code>（SR Abort）约束；mDDR/LPDDR2/3/4 统一受 <code>DRAMTMG14.t_xsr</code> 约束。</li>
+</ul>
+</li>
+<li><strong>Deep Power-Down（DPD，mDDR/LPDDR2/3）</strong>：<code>PWRCTL.deeppowerdown_en = 1</code>（与 MPSM 互斥），数据丢失，退出后自动重跑初始化。</li>
+<li><strong>Maximum Power Saving Mode（MPSM，DDR4 专用）</strong>：<code>PWRCTL.mpsm_en = 1</code>，受 <code>DRAMTMG11.t_mpx_lh/t_mpx_s/t_ckmpe</code> 与 <code>DFILPCFG1.dfi_lp_en_mpsm</code> 控制；自动开关 CA Parity/CAL，但<strong>不自动处理 Geardown</strong>（须用户进出前借 SR 手动切 <code>MSTR.geardown_mode</code>）。</li>
+<li><strong><code>dfi_dram_clk_disable</code> 与 DLL-off Mode</strong>：<code>PWRCTL.en_dfi_dram_clk_disable = 1</code> 控制停振 DRAM 时钟（断言延迟 <code>dfi_t_ctrl_delay + t_ck*e - dfi_t_dram_clk_disable</code>，提前恢复 <code>dfi_t_dram_clk_enable + t_ck*x - dfi_t_ctrl_delay</code>）；DDR3/4 <code>MSTR.dll_off_mode = 1</code> 支持低频 DLL 关闭模式（不支持 Geardown/2tCK preamble）。</li>
+</ul>
+</li>
+<li><strong>硬件低功耗接口（HWLP，Section 2.20.3, P.208–222）</strong>：
+<ul>
+<li><strong>DDRC HWLP</strong>（<code>见手册 Figure 2-26 ~ Figure 2-28, Pages 210–212</code> 与 <code>Table 2-36</code>）：通过 <code>csysreq_ddrc/csysack_ddrc/cactive_in_ddrc/cactive_ddrc</code> 及 <code>HWLPCTL</code> 实现。<code>cactive_in_ddrc</code>、<code>hif_cmd_valid</code>、<code>dfi_phyupd_req</code>、<code>dfi_phymstr_req</code> 至 <code>cactive_ddrc</code> 为<strong>异步唤醒路径</strong>，核钟门控后仍可拉高请求恢复时钟。推荐阶梯超时配置：<code>powerdown_to_x32 &lt; selfref_to_x32 &lt; hw_lp_idle_x32</code>。</li>
+<li><strong>AXI HWLP 与 XPI LPFSM</strong>（<code>见手册 Figure 2-29 ~ Figure 2-35, Pages 216–222</code>）：每端口独立 <code>csysreq_n/csysack_n/cactive_n</code>，空闲 <code>UMCTL2_AXI_LOWPWR_NOPX_CNT</code> 周期后拉低 <code>cactive_n</code>。<strong>同步端口约束（<code>UMCTL2_A_SYNC_n = 1</code>）</strong>：必须先关所有同步 <code>aclk_n</code> 再关 <code>core_ddrc_core_clk</code>，恢复时先开 <code>core_ddrc_core_clk</code> 再开同步 <code>aclk_n</code>；关钟期间禁止写准动态寄存器。</li>
+</ul>
+</li>
+<li><strong>软件关钟与掉电保持流程（Section 2.20.4–2.20.5, Table 2-37 ~ Table 2-40, P.222–225）</strong>：
+<ul>
+<li><strong>关钟/掉电</strong>：禁 AXI 端口（<code>PCTRL_n.port_en=0</code>）→ 轮询 <code>PSTAT</code> 端口空闲 → 停 SBR（<code>SBRCTL.scrub_en=0</code>, <code>SBRSTAT.scrub_busy=0</code>）→ 置 <code>PWRCTL.selfref_sw=1</code> → 轮询 <code>STAT.selfref_type=2'b10</code>（LPDDR4 加查 <code>selfref_state=2'b10</code>）→ 禁 PHY Update → 关钟（若掉电则 PHY IO 进 Retention 后断电）。</li>
+<li><strong>掉电恢复</strong>：上电全复位 → 释 <code>presetn</code> 重配寄存器并置 <code>INIT0.skip_dram_init=2'b11</code>、<code>PWRCTL.selfref_sw=1</code>、<code>DFIMISC.dfi_init_complete_en=0</code> → 释 <code>core_ddrc_rstn/aresetn_n</code> → IO 退 Retention 并执行 PHY 重初始化/训练 → 置 <code>dfi_init_complete_en=1</code> → 清 <code>selfref_sw=0</code> 退出 SR → 恢复端口与 SBR。</li>
+</ul>
+</li>
+<li><strong>快速调频（FFC）与硬件快速调频（HWFFC，Section 2.20.6–2.20.7, P.225–231）</strong>：
+<ul>
+<li><strong>FFC</strong>：硬件例化最多 4 套频点阴影寄存器（<code>UMCTL2_REGS_FREQ0~3</code>），运行中可预写目标频点参数以极小化切频软件开销。</li>
+<li><strong>HWFFC</strong>：免软件介入自动切频，<strong>仅支持 LPDDR4 单通道/锁步模式 + DWC LPDDR4 multiPHY V2</strong>；复用扩展 DDRC HWLP 接口（<code>csysmode_ddrc = 1</code>、<code>csysdiscamdrain_ddrc</code>、<code>csysfrequency_ddrc</code>）与 <code>HWFFCCTL</code>/<code>HWFFCSTAT</code>。</li>
+<li><strong>14 步硬件自动切频流程</strong>（<code>见手册 Section 2.20.7, Figure 2-36, Page 227</code>，MR 编程表 <code>Table 2-41 ~ Table 2-42</code>，4 种 VRCG 组合时序 <code>Figure 2-37 ~ Figure 2-40, Pages 230–231</code>）：<code>csysreq=0</code> → 进 SR1 → 自动写 MR13(FSP-WR) + MR1/2/3/11/12/14/22 + MR13(翻转 FSP-OP &amp; VRCG=1, 等 <code>DRAMTMG17.t_vrcg_enable</code>) → 进 SRPD → 发起 <code>dfi_init_start</code> + <code>dfi_frequency</code> → 系统无毛刺切频 → <code>csysreq=1</code> → 撤 <code>dfi_init_start</code> 等 <code>dfi_init_complete</code> → 退 SRPD（按 <code>HWFFCCTL.target_vrcg</code> 清 VRCG 并等 <code>t_vrcg_disable</code>）→ 退 SR 恢复流量。</li>
+</ul>
+</li>
+</ol>
+<h3 id="4-8-模式寄存器读写、自动温度降额与-MPR（Section-2-21-P-232–236）">4.8 模式寄存器读写、自动温度降额与 MPR（Section 2.21, P.232–236）</h3>
+<ul>
+<li><strong>通用 3 步 MR 编程流程</strong>：(1) 轮询 <code>MRSTAT.mr_wr_busy == 0</code>；(2) 配置 <code>MRCTRL0</code>（<code>mr_type</code>/<code>mr_addr</code>/<code>mr_rank</code>）与 <code>MRCTRL1.mr_data</code>；(3) 单独写 <code>MRCTRL0.mr_wr = 1</code>（自清零）。</li>
+<li><strong>DIMM 软件 MRW 关键提示（Section 2.21.1）</strong>：<code>DIMMCTL</code> 的地址镜像、Staggered CS、Output Inversion <strong>均不作用于软件发起的 MR 访问</strong>，软件必须手工拆分 Rank / A-B 侧并自行完成位交换与取反。修改 MR 后须同步更新 <code>INIT*.*mr*</code>。</li>
+<li><strong>MRR 与自动温度降额（LPDDR2/3/4，Section 2.21.2, Table 2-43, P.233–235）</strong>：
+<ul>
+<li>读回数据经 <code>hif_mrr_data</code> + <code>hif_mrr_data_valid</code> 输出（单次限单 Rank）。</li>
+<li>置 <code>DERATEEN.derate_enable = 1</code> 后，控制器按 <code>DERATEINT.mr4_read_interval</code> 周期自动轮询 <strong>Rank 0 的 MR4</strong>（由 <code>derate_byte</code> 指定字节）并全局应用刷新倍率（×4 / ×2 / ×1 / ÷2 / ÷4）与高温时序降额（<code>MR4[2:0] == 110/111</code> 时对 <code>t_rcd/t_ras_min/t_rc/t_rp/t_rrd</code> 自动叠加 <code>derate_value</code> / <code>rc_derate_value</code>）。</li>
+</ul>
+</li>
+<li><strong>MPR 读写（DDR4 专用，Section 2.21.3, P.235–236）</strong>：仅支持 BL8（不支持 BC4）；通过 MR3 切入 MPR 模式后置 <code>MRCTRL0.mpr_en = 1</code> 执行读写，读回的原始 <code>dfi_rddata</code> 不经解码直出 <code>hif_mrr_data</code>。</li>
+</ul>
+<h3 id="4-9-ODT-控制与-2T-命令时序（Sections-2-22–2-23-P-237–242）">4.9 ODT 控制与 2T 命令时序（Sections 2.22–2.23, P.237–242）</h3>
+<ol>
+<li><strong>ODT 控制（Section 2.22, P.237–241）</strong>：
+<ul>
+<li>适用于 DDR2/DDR3/DDR4/LPDDR3（mDDR/LPDDR2/LPDDR4 将 <code>ODTMAP</code> 置全 0，LPDDR4 另配 <code>DRAMTMG13.odtloff</code>）；DDR4 Geardown 模式下延迟与保持值均须为<strong>偶数</strong>。</li>
+<li>时序波形参照：<code>见手册 Figure 2-41 (WR ODT, P.238)</code>、<code>Figure 2-42 (DDR4 Geardown WR ODT, P.239)</code>、<code>Figure 2-43 (RD ODT, P.239)</code>、<code>Figure 2-44 (DDR4 Geardown RD ODT, P.240)</code>、<code>Figure 2-45 (PDA ODT, P.241)</code>。</li>
+<li><strong>ODT 防重叠约束公式</strong>（<code>MSTR.burstchop=1</code> 时将 <code>burst_rdwr</code> 换为 <code>burst_rdwr/2</code>；DDR4 将 <code>wr2rd</code> 换为 <code>wr2rd_s</code>；令 <code>R ∈ {1, 2}</code> 为频比系数）：
+<ul>
+<li><code>ODTCFG.wr_odt_hold &lt;= R × RANKCTL.diff_rank_wr_gap + MSTR.burst_rdwr</code></li>
+<li><code>ODTCFG.rd_odt_hold &lt;= R × RANKCTL.diff_rank_rd_gap + MSTR.burst_rdwr</code></li>
+<li><code>ODTCFG.wr_odt_delay + ODTCFG.wr_odt_hold &lt;= ODTCFG.rd_odt_delay + R × DRAMTMG2.wr2rd</code></li>
+<li><code>ODTCFG.rd_odt_delay + ODTCFG.rd_odt_hold &lt;= ODTCFG.wr_odt_delay + R × DRAMTMG2.rd2wr</code></li>
+<li>DDR4 附加：<code>ODTCFG.wr_odt_delay &gt;= DFITMG1.dfi_t_cmd_lat</code></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>2T 命令时序（Section 2.23, P.242）</strong>：
+<ul>
+<li>置 <code>MSTR.en_2t_timing_mode = 1</code> 后，地址/命令线维持 2 个 SDRAM 时钟周期，<code>CS_n</code> 仅在第 2 周期有效以放宽重载地址总线建立时间（1T vs 2T 波形对比 <code>见手册 Figure 2-46 ~ Figure 2-47, Page 242</code>）。</li>
+<li><strong>不支持</strong>：mDDR BL2、LPDDR2/3/4、DDR4 Geardown、以及 <code>MEMC_CMD_RTN2IDLE = 1</code>。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="第-5-章-可靠性（ECC-DBI）与高端协议扩展特性（Sections-2-24–2-31-P-243–326）">第 5 章 可靠性（ECC / DBI）与高端协议扩展特性（Sections 2.24–2.31, P.243–326）</h2>
+<h3 id="5-1-标准-Sideband-SECDED-ECC（Section-2-24-P-243–256）">5.1 标准 Sideband SECDED ECC（Section 2.24, P.243–256）</h3>
+<ol>
+<li><strong>架构与数据位宽映射（Section 2.24.1–2.24.2, Table 2-44 ~ Table 2-45, P.243–247）</strong>：
+<ul>
+<li>本节实现 <strong>Sideband SECDED（单比特纠错 / 双比特检错）</strong>（要求 <code>MEMC_ECC_SUPPORT = 1</code>、<code>MEMC_DRAM_DATA_WIDTH</code> ∈ {16, 32, 64}、<code>ECCCFG0.ecc_mode = 3'b100</code>）；ECC 校验位始终存放于每拍 SDRAM / DFI 的<strong>最高字节</strong>（1:1 频比增加 16-bit DFI ECC 宽度，1:2 频比增加 32-bit）。</li>
+<li>FBW / HBW / QBW 三种总线位宽下的 SDRAM–DFI–HIF 位宽与补零打包结构 <code>见手册 Figure 2-48 (FBW, P.244)</code>、<code>Figure 2-49 (HBW, P.245)</code>、<code>Figure 2-50 (QBW, P.246)</code>（64-bit FBW 为 64D+8E，32-bit FBW 为 32D+7E+1pad，16-bit FBW 为 16D+6E+2pad，8-bit 有效为 8D+5E+3pad）。</li>
+</ul>
+</li>
+<li><strong>Data Mask 约束与错误响应（Section 2.24.3–2.24.4, P.247–248）</strong>：
+<ul>
+<li>小于 ECC 车道宽度（2/4/8 字节）的部分写必须转为 <strong>RMW</strong>（读出合并重算 ECC 后无掩码写回）。</li>
+<li><strong>1-bit 可纠错（CE）</strong>：自动纠错后返回给 SoC，上报中断 <code>ecc_corrected_err_intr</code> 及错误地址/伴随式；若 <code>ECCCFG0.dis_scrub = 0</code> 自动发透明内部 RMW Scrub 回写修复 DRAM。</li>
+<li><strong>2-bit 不可纠错（UE）</strong>：返回错误数据 + 上报 <code>ecc_uncorrected_err_intr</code> + 触发 AXI <code>SLVERR</code> / AHB <code>ERROR</code>；若 RMW 读阶段遇 UE，则在后续写阶段故意对重算 ECC 翻转 2 bit 防止坏数据被误纠。</li>
+</ul>
+</li>
+<li><strong>ECC Scrub 与后台巡检器 ECC Scrubber（SBR，Section 2.24.5, P.248–252）</strong>：
+<ul>
+<li><strong>ECC Scrub</strong>：DDRC 在读写 CAM 各预留 1 个专用槽位，同时仅允许 1 笔在途 Scrub RMW。</li>
+<li><strong>ECC Scrubber（SBR）</strong>（模块连接图 <code>见手册 Figure 2-51, Page 249</code>）：独立后台巡检引擎（<code>UMCTL2_SBR_EN = 1</code>，占用 1 个 PA 端口），采用独立同步时钟 <code>sbr_clk</code>（核钟门控时仍可计时并拉高 <code>cactive_in_ddrc</code> 唤醒）。
+<ul>
+<li>巡检间隔：<code>SBRCTL.scrub_interval[12:0] × 512</code> 核周期（22-bit 计数器支持 2–12 小时全片巡检；<code>0</code> = 背靠背连续扫描），内置 8 级命令队列；<code>sbr_address_range_mask</code> 可覆写最大地址范围加速验证。</li>
+<li>低功耗模式：硬件低功耗下若 <code>SBRCTL.scrub_during_lowpower = 1</code>，每周期突发 <code>SBRCTL.scrub_burst</code> 条（最高 1024 条）巡检读；支持<strong>初始化写模式</strong>（<code>SBRCTL.scrub_mode = 1</code> + <code>SBRWDATA0/1</code> + <code>scrub_interval = 0</code>），自动全片写入固定初值并建立合法 ECC（写模式扫完一轮即自停，读模式循环不停）。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>错误报告、测试模式与数据投毒（Section 2.24.6–2.24.8, Table 2-46, P.253–256）</strong>：
+<ul>
+<li><code>ECCSTAT.corrected_bit_num</code> 编码中 2 的幂位（0,1,2,4,8,16,32,64）对应 ECC 校验位，其余顺次对应数据位。</li>
+<li><strong>Test Mode（<code>ECCCFG0.test_mode = 1</code>）</strong>：仅限 HIF-only + FBW，允许经 <code>hif_wdata/rdata_ecc</code> 直接读写原始 ECC 字节。</li>
+<li><strong>Data Poisoning（<code>ECCCFG1.data_poison_en = 1</code>）</strong>：按 <code>ECCPOISONADDR0/1</code>（列地址须突发对齐清零低位）及 <code>data_poison_bit</code>（<code>0</code>=2-bit UE，<code>1</code>=1-bit CE）对命中写的首拍翻转 ECC 最低 1/2 位（须 <code>test_mode = 0</code>）。</li>
+</ul>
+</li>
+</ol>
+<h3 id="5-2-数据总线反转（DBI，Section-2-25-P-257–258）">5.2 数据总线反转（DBI，Section 2.25, P.257–258）</h3>
+<ul>
+<li><strong>适用范围</strong>：DDR4 / LPDDR4 专用，仅支持 <strong>x8 / x16</strong>（不支持 x4）。每字节中 <code>0</code>（DDR4）或 <code>1</code>（LPDDR4）个数 &gt; 4 时整体翻转并置位 1-bit/byte 标记（写复用 <code>dfi_wrdata_mask</code>，读用 <code>dfi_rddata_dbi</code>）。</li>
+<li><strong>DM 交互差异</strong>：DDR4 下 <strong>Write DBI 与 DM 互斥</strong>；LPDDR4 支持两者共存（掩码字节驱动 <code>dfi_wrdata=0xFF, dfi_wrdata_mask=0</code>；注意 LPDDR4 MR13 DMD 与 <code>DBICTL.dm_en</code> <strong>极性相反</strong>）。<code>DFIMISC.phy_dbi_mode = 1</code> 时由 PHY 执行 DBI。</li>
+<li><strong>8 步动态切换规范</strong>：<code>DBG1.dis_dq=1</code> → 等 <code>DBGCAM</code> 读写流水空 → 若开 Retry 等 <code>CRCPARSTAT.cmd_in_err_window=0</code> → 更新 <code>DBICTL</code> → 更新 DRAM MR → DDR4 调整 MR0 CL → 同步调整依赖 CL/RL/AL 的寄存器（<code>dfi_t_rddata_en</code>, <code>read_latency</code>, <code>rd2wr</code> 及非零 AL 时的 <code>dfi_tphy_wrlat</code>, <code>wr2pre</code>, <code>rd2pre</code>, <code>write_latency</code>, <code>t_rcd</code>）→ <code>DBG1.dis_dq=0</code>。</li>
+</ul>
+<h3 id="5-3-DDR4-专有特性：Geardown、PDA、PBA、CRC-与-Retry（Section-2-26-P-259–283）">5.3 DDR4 专有特性：Geardown、PDA、PBA、CRC 与 Retry（Section 2.26, P.259–283）</h3>
+<ol>
+<li><strong>Geardown Mode（Section 2.26.1, P.259，仅 1:2 频比）</strong>：
+<ul>
+<li>2N 命令采样模式，仅支持上电初始化或 SR 退出时进入（<code>MSTR.geardown_mode = 1</code>）；退出 SR 时控制器自动重进 Geardown。关键时序寄存器：<code>DRAMTMG10.t_sync_gear/t_cmd_gear/t_gear_setup/t_gear_hold</code>、<code>DFITMG3.dfi_t_geardown</code>。与 CA Parity 共存时必置 <code>CRCPARCTL1.caparity_disable_before_sr = 1</code>。</li>
+</ul>
+</li>
+<li><strong>Per DRAM Addressability（PDA，Section 2.26.2, P.259–264）</strong>：
+<ul>
+<li>用于独立配置单 Rank 内指定颗粒（如单独调 Vref/ODT）。不支持与 Write DBI 或 Burst Chop 共存，且须在 PHY Write Leveling 之后执行。</li>
+<li>标准 9 步软件流程 <code>见手册 Figure 2-52, Page 262</code>，硬件原子发射 <code>Enter PDA → Perform PDA(拉低目标颗粒 DQ0) → Exit PDA</code> 三连 MRS 序列（<code>见手册 Figure 2-53, Page 263</code>；LRDIMM 需前后额外经 MR7 开关 DB <code>F0BC1x[DA2]</code>）；<strong>唯一允许打断 PDA 原子序列的事件是 <code>dfi_phyupd_req</code></strong>（<code>见手册 Figure 2-54, Page 263</code>）。</li>
+</ul>
+</li>
+<li><strong>Per Buffer Addressability（PBA，Section 2.26.3, P.264–267，仅 DDR4 LRDIMM）</strong>：
+<ul>
+<li>独立配置各 Data Buffer 的 BCW；两步软件流程（先借 MR7 配 RCD <code>RC4x/RC6x</code>，再置 <code>MRCTRL0.pba_mode=1, pda_en=1, mr_wr=1</code> 触发硬件三连 MR7）<code>见手册 Figure 2-55, Page 266</code>。</li>
+</ul>
+</li>
+<li><strong>Write CRC 与 DQ Mapping（Section 2.26.4, P.267–273，仅 1:2 频比）</strong>：
+<ul>
+<li>仅支持写 CRC（ATM-8 HEC 多项式 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mn>8</mn></msup><mo>+</mo><msup><mi>X</mi><mn>2</mn></msup><mo>+</mo><mi>X</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">X^8+X^2+X+1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">8</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8974em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>，写突发加长 2 拍）；校验错时 DRAM 拉低 <code>dfi_alert_n</code> 6–10 周期并置位 MR5 <code>A[3]</code>。DM 使能时为 Type 2（阻断坏数据写入）且须用 <code>tWR_CRC_DM</code> / <code>tWTR_L/S_CRC_DM</code> 替代常规写时序；DM 禁能时为 Type 1。</li>
+<li><strong>DQ Mapping（<code>UMCTL2_DQ_MAPPING = 1</code>）</strong>：适配 DIMM 走线重排（nibble 内 4-bit 绑定、byte 内 nibble 可换共 24/48 种编码 <code>见手册 Table 2-47</code>，奇 Rank 默认按位对交换除非设 <code>DQMAP5.dis_dq_rank_swap=1</code>）。偶/奇 Rank 映射与 CRC 流水框图 <code>见手册 Figure 2-56 ~ Figure 2-59, Pages 270–272</code>。仿真注意：DM+CRC 共存前须初始化 Write Data SRAM 避免读出 <code>X</code> 态污染 CRC。</li>
+</ul>
+</li>
+<li><strong>CRC &amp; CA Parity 自动重试（Retry，Section 2.26.5, P.273–283）</strong>：
+<ul>
+<li>启用 <code>UMCTL2_CRC_PARITY_RETRY = 1</code>；配置命令 FIFO 深度 <code>UMCTL2_RETRY_CMD_FIFO_DEPTH</code>（16–48）、写数据缓存外部 SRAM 开关 <code>UMCTL2_RETRY_WDATA_EXTERNAL_SRAM</code>（时序 <code>见手册 Figure 2-61, Page 276</code>）、以及附加读流水深度 <code>UMCTL2_RETRY_MAX_ADD_RD_LAT</code>（消除错误读数据提前泄漏给 SoC，<code>见手册 Figure 2-62 ~ Figure 2-63, Pages 277–278</code>）。</li>
+<li><strong>重试状态机流程</strong>（<code>见手册 Figure 2-60, Page 275</code>）：检测到 <code>dfi_alert_n</code> → 报 <code>dfi_alert_err_intr</code> 并冻结新命令 → 等待 <code>t_par_alert_pw_max + retry_fifo_max_hold_timer_x4</code> → 全 Rank PREA + 突发 REF + 可选 <code>dfi_ctrlupd_req</code> →（若 <code>CRCPARCTL1.alert_wait_for_sw=1</code> 则暂停等待软件清 MR 状态后写 <code>dfi_alert_err_int_clr=1</code>）→ 逐条重发 FIFO 内命令（每笔 RD/WR 均带前置 ACT 与 Auto-Precharge）→ 静默确认窗口无错后恢复正常流量。</li>
+<li><strong>FIFO 保持时间计算</strong>：仅 CA Parity 推导 <code>见手册 Figure 2-64, Page 279</code>；仅 CRC 推导 <code>见手册 Figure 2-65, Page 280</code>；寄存器上下限约束 <code>见手册 Table 2-48 ~ Table 2-49</code>。</li>
+<li><strong>致命错误（<code>dfi_alert_err_fatl_intr</code>，原因码 <code>CRCPARSTAT.dfi_alert_err_fatl_code</code>）</strong>：包括 MPSM 退出触发 RCD Parity 错、软件介入期间再发 <code>alert_n</code>、窗口内含 MRS 或 Init 态报错——均不执行自动重试，<strong>强烈建议执行系统复位</strong>。</li>
+</ul>
+</li>
+</ol>
+<h3 id="5-4-双数据通道共享地址命令总线（Shared-AC，Section-2-27-P-284–290）">5.4 双数据通道共享地址命令总线（Shared-AC，Section 2.27, P.284–290）</h3>
+<ul>
+<li><strong>核心原理</strong>（框图 <code>见手册 Figure 2-66, Page 284</code>）：<code>UMCTL2_SHARED_AC = 1</code> 且强制 1:2 频比，两个同构 DDR3/DDR4 数据通道复用同一物理 CA 总线——<strong>Channel 0 独占偶数槽位（even slot），Channel 1 独占奇数槽位（odd slot）</strong>；定制 Shared-AC RDIMM 结构 <code>见手册 Figure 2-67, Page 286</code>。</li>
+<li><strong>可编程单/双通道切换（<code>UMCTL2_PROGCHN = 1</code>，Section 2.27.3）</strong>：通过静态寄存器 <code>CHCTL.dual_channel_en</code> 切换双通道 Shared-AC（<code>=1</code>，自动启 2T，连接见 <code>Figure 2-68 ~ Figure 2-69, Pages 288–289</code>）与单通道直连模式（<code>=0</code>，可支持 DDR3/DDR4/LPDDR3，连接见 <code>Figure 2-70 ~ Figure 2-71, Pages 289–290</code>）。</li>
+<li><strong>核心限制</strong>：须由 PHY 完成初始化（<code>INIT0.skip_dram_init = 2'b01</code>）；<strong>不支持</strong> ECC、Scrubber、On-chip Parity、CRC/Parity Retry、MC <code>dfi_ctrlupd_req</code>、FFC、CAL、Geardown、Dual HIF 与 RMW；开启通道交织时须配外部 RRB RAM 且禁静态 VC 与 AXI 降宽。Ch1 独立寄存器位于 <code>UMCTL2_REGS_DCH1</code>（<code>+0x1b00</code>）。</li>
+</ul>
+<h3 id="5-5-DDR4-ST-MRAM-与异构-Rank-双地址映射器（Section-2-28-P-291–300）">5.5 DDR4 ST-MRAM 与异构 Rank 双地址映射器（Section 2.28, P.291–300）</h3>
+<ul>
+<li><strong>配置与拓扑</strong>：<code>MEMC_DDR4 = 1</code> + <code>UMCTL2_DDR4_MRAM_EN = 1</code>，多 Rank 时自动置 <code>UMCTL2_HET_RANK = 1</code>；支持纯 SDRAM、纯 MRAM、混合 2 Rank（R0=SDRAM, R1=MRAM，<code>见手册 Figure 2-72, Page 294</code>）与混合 4 Rank（R0/1=SDRAM, R2/3=MRAM，<code>见手册 Figure 2-73, Page 294</code>），要求 <strong>MRAM 密度 ≤ SDRAM 密度</strong> 且紧接 SDRAM 之后编址（不支持 RDIMM/LRDIMM、Page Match、Geardown、Shared-AC 及混合态 SBR）。</li>
+<li><strong>独立时序与刷新屏蔽</strong>：通过 <code>MRAMTMG0/1/4/9</code> 配置 7 项扩展宽度的 MRAM 专属时序（<code>t_rcd/t_ras_min/t_rp/t_rc/t_rrd/t_rrd_s/t_faw_mram</code>）；由 <code>MSTR1.rank_tmgreg_sel</code> 指定哪些 Rank 选用 <code>MRAMTMG*</code>，由 <code>RFSHCTL3.rank_dis_refresh</code> 屏蔽 MRAM Rank 的多余刷新。</li>
+<li><strong>双地址映射器（Section 2.28.6–2.28.7，框图 <code>见手册 Figure 2-74, Page 298</code>）</strong>：混合系统置 <code>MSTR1.alt_addrmap_en = 1</code>，SDRAM 使用 <code>ADDRMAP0–11</code>，MRAM 使用 <code>ADDRMAP0_ALT–11_ALT</code>（<code>0x23f8–0x2424</code>）；片选位须遵守 <strong>MSB+1 规则</strong>（如 2 Rank 时 <code>addrmap_cs_bit0</code> 映射到 SDRAM 地址最高位+1）。针对 256Mbx4 UDIMM MRAM 的地址镜像问题，需将 <code>col_b8</code> 与 <code>col_b7</code>（FBW）映射至同一 HIF 位。</li>
+</ul>
+<h3 id="5-6-3DS-DDR4-SDRAM-支持（Section-2-29-P-301–306）">5.6 3DS DDR4-SDRAM 支持（Section 2.29, P.301–306）</h3>
+<ul>
+<li><strong>逻辑 Rank 与堆叠规格</strong>（结构示意 <code>见手册 Figure 2-75, Page 301</code>，合法组合 <code>Table 2-62</code>）：支持 <strong>2H（<code>UMCTL2_CID_WIDTH=1</code>）</strong> 与 <strong>4H（<code>UMCTL2_CID_WIDTH=2</code>）</strong> 堆叠（不支持 8H），最多支持 <strong>8 个总逻辑 Rank</strong>（1PR×2H/4H、2PR×2H/4H、4PR×2H），经 <code>dfi_cid</code> 寻址；运行时通过 <code>MSTR.active_logical_ranks</code> 选择模式（不支持 ST-MRAM、Shared-AC、Page Match）。</li>
+<li><strong>同/异逻辑 Rank 时序与刷新交错</strong>：
+<ul>
+<li>异逻辑 Rank（Different Logical Rank, <code>_dlr</code>）专属时序：<code>RFSHTMG1.t_rfc_min_dlr</code>、<code>DRAMTMG16.t_rrd_dlr/t_faw_dlr/t_ccd_dlr</code>；同逻辑 Rank（<code>_slr</code>）沿用常规 <code>DRAMTMG*</code>/<code>RFSHTMG</code>。</li>
+<li>刷新偏移公式（<code>见手册 Figure 2-76, Page 305</code>）：物理 Rank M 内逻辑 Rank N 的起始偏移 = <code>refresh_timerM_start_value_x32 + N × RFSHCTL4.refresh_timer_lr_offset_x32</code>（须 <code>&lt; 4096</code>，FGR 下还须 <code>&lt; t_rfc_nom_x32</code>）。软件刷新索引 <code>IDX = M × stacks + N</code>（<code>见手册 Figure 2-77, Page 306</code>）。</li>
+</ul>
+</li>
+</ul>
+<h3 id="5-7-LPDDR4-通道模式与初始化握手（Section-2-30-P-307–314）">5.7 LPDDR4 通道模式与初始化握手（Section 2.30, P.307–314）</h3>
+<ul>
+<li><strong>三种通道拓扑</strong>（<code>见手册 Table 2-66 ~ Table 2-67</code>）：
+<ol>
+<li><strong>Single Channel Mode</strong>（<code>UMCTL2_LPDDR4_DUAL_CHANNEL = 0</code>，<code>见手册 Figure 2-78, Page 307</code>）：双独立 uMCTL2 分别驱动 A/B 通道，通过外部初始化握手接口同步。</li>
+<li><strong>Lock-Step Mode</strong>（<code>UMCTL2_LPDDR4_DUAL_CHANNEL = 0</code>，<code>见手册 Figure 2-79, Page 308</code>）：单 uMCTL2 同步锁步控制双通道（<code>dfi_reset_n_in</code> 与 <code>init_mr_done_in</code> 恒接 1）。</li>
+<li><strong>Dual Channel Mode</strong>（<code>UMCTL2_LPDDR4_DUAL_CHANNEL = 1</code>，<code>见手册 Figure 2-80, Page 308</code> 与交织结构 <code>Figure 2-84, Page 314</code>）：对应 DFI 4.0 Independent Channel Mode，单 IP 内置双 DDRC 及内部握手逻辑；须由控制器自主初始化（<code>skip_dram_init=2'b00</code>），禁用 ECC/SBR/OCPAR/Exclusive/Dual HIF。开启通道交织时需外部 RRB RAM、禁静态 VC 且禁 AXI 位宽转换；不交织时通过 <code>PDCH.port_data_channel_n</code> 静态绑定各 AXI 端口。</li>
+</ol>
+</li>
+<li><strong>初始化握手接口（Section 2.30.2）</strong>：通过 <code>dfi_reset_n_in/ref</code> 与 <code>init_mr_done_in/out</code>（交叉连接与时序 <code>见手册 Figure 2-81 ~ Figure 2-83, Pages 310–311</code>）保证双通道同时撤销复位，并确保两通道均完成 <code>MR3.OP[0] PU-CAL</code> 编程后才同步发起 ZQCal Start；单通道模式下内置跨时钟同步器（<code>UMCTL2_ASYNC_LP4DCI_N_SYNC</code>），支持 1/4× ~ 4× 异步频比。</li>
+</ul>
+<h3 id="5-8-高级纠错码（Advanced-ECC-ADVECC，Section-2-31-P-315–326）">5.8 高级纠错码（Advanced ECC / ADVECC，Section 2.31, P.315–326）</h3>
+<ul>
+<li><strong>Reed-Solomon 单芯片容错机制（SDDC）</strong>：
+<ul>
+<li>硬件置 <code>MEMC_ECC_SUPPORT = 2</code>、软件置 <code>ECCCFG0.ecc_mode = 3'b101</code>（不支持 <code>test_mode</code>）；支持 16/32/64-bit 位宽（写对齐粒度为 <strong>2 个 DRAM 拍</strong>即 4/8/16 字节，更小粒度须发 RMW）。</li>
+<li>采用缩短 <strong>RS(18, 16, 8)</strong> 码（16 个 8-bit 数据符号 + 2 个 8-bit 校验符号 = 144 bit）：每个 8-bit 符号由同一颗 x4 颗粒连续两拍（上升沿+下降沿）拼接而成，从而可<strong>完整纠正任意单颗 x4 颗粒完全失效（1 symbol error）</strong> 并检测 2 symbol 错误（缩短 RS 码存在约 <strong>~6%</strong> 的双符号误检混叠概率）。单芯片纠错示意 <code>见手册 Figure 2-85 (1:1, P.316)</code>、<code>Figure 2-86 (1:2, P.317)</code>；FBW/HBW/QBW 打包结构 <code>见手册 Figure 2-87 ~ Figure 2-89, Pages 319–321</code>。</li>
+<li>编解码器（RSE/RSD）数量：HW 1:1 例化 1 套（每 DFI 周期最多纠 1 符号）；HW 1:2 例化 2 套（最多纠 2 符号）；SW 1:1 激活 1 套。</li>
+</ul>
+</li>
+<li><strong>高级投毒与间接寄存器访问（Section 2.31.5–2.31.6, Table 2-69 ~ Table 2-73）</strong>：
+<ul>
+<li>支持按地址投毒（<code>ECCCFG1.data_poison_chip_en = 0</code>）或<strong>整芯片故障模拟</strong>（<code>= 1</code>，对命中 Rank 的所有写持续异或注入错误）；普通 RMW 读遇 UE 或写发生 On-chip Parity 错时自动将写数据与 ECC 全置 <code>1</code> 防止误纠。</li>
+<li>状态改由 <code>ADVECCSTAT</code> 上报（<code>ECCSTAT</code> 无效）；通过准动态索引寄存器 <strong><code>ADVECCINDEX</code></strong>（须配合 <code>SWCTL.sw_done</code> / <code>SWSTAT.sw_done_ack</code> 握手）分时读写三组间接寄存器：<code>ECCPOISONPAT0~2</code>（<code>ecc_poison_beats_sel</code> 0~3）、<code>ECCCSYN0~2</code>/<code>ECCUCSYN0~2</code>（<code>ecc_syndrome_sel</code> 0~3）、以及 <code>ADVECCSTAT.advecc_err_symbol_bits/pos</code>（<code>ecc_err_symbol_sel</code> 0~1）。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="第-6-章-硬件配置参数总览（Chapter-3-P-327–360）">第 6 章 硬件配置参数总览（Chapter 3, P.327–360）</h2>
+<p>uMCTL2 在 Synopsys <code>coreConsultant</code> 工具中通过分层参数裁剪硬件实现。以下按手册第 3 章（<code>Table 3-1</code> ~ <code>Table 3-6</code>）的 6 大分组汇总关键配置参数、合法取值与核心约束。</p>
+<h3 id="6-1-DDRC-核心硬件配置参数（Section-3-1-Table-3-1-P-328–341）">6.1 DDRC 核心硬件配置参数（Section 3.1, Table 3-1, P.328–341）</h3>
+<table>
+<thead>
+<tr>
+<th>功能分类</th>
+<th>参数名</th>
+<th>合法值 / 默认值</th>
+<th>说明与关键使能约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>产品形态</td>
+<td><code>UMCTL2_INCL_ARB</code></td>
+<td>0, 1（DW 为 2 的幂时默 1）</td>
+<td><code>1</code> = 含多端口 XPI/A2X 与 PA；<code>0</code> = 单端口 HIF-only（仅 DW ∈ {8,16,32,64} 可选 1）</td>
+</tr>
+<tr>
+<td>协议使能</td>
+<td><code>MEMC_DDR2/DDR3/MOBILE/LPDDR2/LPDDR3/DDR4/LPDDR4</code></td>
+<td>0, 1（DDR2=1 固定，DDR3 默 1）</td>
+<td><code>DDR4</code> 需 <code>DDR3=1 &amp;&amp; MOBILE=0</code> + Add-On License；<code>LPDDR4</code> 需 <code>LPDDR2/3=1 &amp;&amp; MOBILE=0</code> + License</td>
+</tr>
+<tr>
+<td>MRAM</td>
+<td><code>UMCTL2_DDR4_MRAM_EN</code> / <code>UMCTL2_HET_RANK</code></td>
+<td>0, 1（默 0 / 自动推导）</td>
+<td>ST-MRAM 需 <code>DDR4=1, SHARED_AC=0, UPCTL2_EN=0</code>；多 Rank MRAM 自动置 <code>HET_RANK=1</code></td>
+</tr>
+<tr>
+<td>频比/突发</td>
+<td><code>MEMC_PROG_FREQ_RATIO</code> / <code>MEMC_FREQ_RATIO</code></td>
+<td>0/1 (默 0); 1/2</td>
+<td>软件可编程频比（硬件固为 1:2）vs 硬件固定 1:1 / 1:2</td>
+</tr>
+<tr>
+<td></td>
+<td><code>MEMC_BURST_LENGTH</code></td>
+<td>4, 8, 16（默 8）</td>
+<td>单笔 HIF 事务对应突发长度（BL4 不支持 1:2、LPDDR4 或 DDR3/4/LP3 FBW）</td>
+</tr>
+<tr>
+<td></td>
+<td><code>UMCTL2_PARTIAL_WR</code></td>
+<td>0, 1（默 1）</td>
+<td>部分写减半 SDRAM 突发数（多端口 BL16 + DDR4 时禁能）</td>
+</tr>
+<tr>
+<td>内存/DFI</td>
+<td><code>MEMC_DRAM_DATA_WIDTH</code> / <code>MEMC_NUM_RANKS</code> / <code>MEMC_QBUS_SUPPORT</code></td>
+<td>8…72(步进 8, 默 16); 1,2,4(默 1); 0/1</td>
+<td>多端口须 2 的幂位宽；QBW 要求位宽为 32 的倍数</td>
+</tr>
+<tr>
+<td></td>
+<td><code>MEMC_CMD_RTN2IDLE</code> / <code>UMCTL2_RESET_WIDTH</code></td>
+<td>0/1(默 0); 1…16(默 <code>NUM_RANKS</code>)</td>
+<td>DFI 命令空闲回 NOP（开启后禁 2T）；<code>dfi_reset_n</code> 信号位宽</td>
+</tr>
+<tr>
+<td></td>
+<td><code>UMCTL2_DFI_DATAEN_PER_NIBBLE</code> / <code>UMCTL2_DFI_MASK_PER_NIBBLE</code></td>
+<td>0, 1（默 0）</td>
+<td>面向 x4 PHY 按每 nibble 提供独立 <code>wr/rddata_en/valid/mask</code></td>
+</tr>
+<tr>
+<td></td>
+<td><code>UMCTL2_DFI_RDDATA_PER_BYTE</code> / <code>UMCTL2_DFI_DATA_CS_EN</code></td>
+<td>0/1(默 1); 0/1(LP4 默 1)</td>
+<td>DFI 3.0+ 按 byte 独立读数据片；DFI 3.1 <code>dfi_wr/rddata_cs</code> 使能</td>
+</tr>
+<tr>
+<td>CAM/SRAM</td>
+<td><code>MEMC_NO_OF_ENTRY</code></td>
+<td>4, 8, 16, 32, 64（默 32）</td>
+<td>Read CAM 与 Write CAM 深度</td>
+</tr>
+<tr>
+<td></td>
+<td><code>UMCTL2_WDATA_EXTRAM</code></td>
+<td>0, 1（默 1）</td>
+<td>写数据缓存使用外部双口 SRAM（1）或内部实现（0）</td>
+</tr>
+<tr>
+<td>核心/ECC</td>
+<td><code>MEMC_BYPASS</code> / <code>UPCTL2_EN</code> / <code>UMCTL2_VPRW_EN</code></td>
+<td>0, 1（默 0）</td>
+<td>HPR 旁路使能 / 保序控制器模式 / VPR &amp; VPW 可变优先级超时调度</td>
+</tr>
+<tr>
+<td></td>
+<td><code>MEMC_ECC_SUPPORT</code> / <code>MEMC_USE_RMW</code></td>
+<td>0(无)/1(SECDED)/2(ADVECC); 0/1</td>
+<td>ECC 仅支持 16/32/64-bit；ECC、DDR4、LPDDR4 默认启用 RMW</td>
+</tr>
+<tr>
+<td>时序/APB</td>
+<td><code>MEMC_OPT_TIMING</code> / <code>MEMC_REG_DFI_OUT</code> / <code>MEMC_REG_DFI_OUT_WR_DATA</code></td>
+<td>0, 1（默 1）</td>
+<td>内部流水优化；DFI 输出打拍（ECC&gt;0 强制 1）；可单独取消写数据打拍</td>
+</tr>
+<tr>
+<td></td>
+<td><code>UMCTL2_P_ASYNC_EN</code> / <code>UMCTL2_ASYNC_REG_N_SYNC</code> / <code>UMCTL2_CG_EN</code></td>
+<td>0/1(默 1); 2…4(默 2); 0/1(默 0)</td>
+<td>APB 异步桥（需 <code>core_clk ≥ pclk</code>）、同步级数与综合门控时钟</td>
+</tr>
+<tr>
+<td></td>
+<td><code>MEMC_PERF_LOG_ON</code></td>
+<td>0, 1（默 0）</td>
+<td>使能 4.24 节性能事件日志输出接口</td>
+</tr>
+<tr>
+<td>DDR4 扩展</td>
+<td><code>UMCTL2_CRC_PARITY_RETRY</code> / <code>UMCTL2_RETRY_CMD_FIFO_DEPTH</code> / <code>UMCTL2_RETRY_MAX_ADD_RD_LAT</code> / <code>UMCTL2_RETRY_WDATA_EXTERNAL_SRAM</code> / <code>UMCTL2_DQ_MAPPING</code></td>
+<td>0/1; 16…48(默 16); 0,4…16(默 8); 0/1; 0/1</td>
+<td>CRC/CA Parity 自动重试、命令 FIFO 深度、附加读流水、外部写重发 SRAM 与 DQ 重映射</td>
+</tr>
+<tr>
+<td></td>
+<td><code>UMCTL2_CID_WIDTH</code> / <code>UMCTL2_NUM_LRANKS_TOTAL</code></td>
+<td>0,1,2(默 0); 1,2,4,8</td>
+<td>DDR4 3DS 堆叠宽度（1=2H, 2=4H）及系统总逻辑 Rank 数</td>
+</tr>
+<tr>
+<td>切频</td>
+<td><code>UMCTL2_FAST_FREQUENCY_CHANGE</code> / <code>UMCTL2_FREQUENCY_NUM</code> / <code>UMCTL2_HWFFC_EN</code></td>
+<td>0/1; 2…4(默 2); 0/1(仅 LP4)</td>
+<td>2~4 套频点阴影寄存器（<code>FREQ0~3</code>）与 LPDDR4 硬件自动切频</td>
+</tr>
+</tbody>
+</table>
+<h3 id="6-2-多端口与总线参数（Sections-3-2–3-6-Table-3-2-Table-3-6-P-342–360）">6.2 多端口与总线参数（Sections 3.2–3.6, Table 3-2 ~ Table 3-6, P.342–360）</h3>
+<table>
+<thead>
+<tr>
+<th>参数分组</th>
+<th>核心参数名</th>
+<th>合法值 / 默认值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>3.2 Multiport 全局</strong></td>
+<td><code>UMCTL2_A_NPORTS</code> / <code>UMCTL2_A_ADDRW</code> / <code>UMCTL2_A_IDW</code> / <code>UMCTL2_A_LENW</code></td>
+<td>1…16; min…60(默 32); 1…32(默 8); 4…8</td>
+<td>应用端口数、地址/ID/突发长度位宽（AXI4 默认 LENW=8）</td>
+</tr>
+<tr>
+<td></td>
+<td><code>UMCTL2_EXCL_ACCESS</code> / <code>UMCTL2_EXT_PORTPRIO</code> / <code>UMCTL2_AXI_ADDR_BOUNDARY</code></td>
+<td>0…16(默 0); 0/1; 12…32(默 12=4KB)</td>
+<td>独占监视器数量、外部 QoS 优先级与 AXI 地址边界</td>
+</tr>
+<tr>
+<td></td>
+<td><code>UMCTL2_DUAL_HIF</code> / <code>UMCTL2_SBR_EN</code> / <code>UMCTL2_PAGEMATCH_EN</code> / <code>UMCTL2_OCPAR_EN</code></td>
+<td>0, 1</td>
+<td>读写独立 HIF（需 <code>OPT_TIMING=1</code>）、ECC Scrubber、Page Match、片上奇偶校验</td>
+</tr>
+<tr>
+<td></td>
+<td><code>UMCTL2_XPI_USE_{WAR,RAR,INPUT_RAR,RDR,RPR}</code></td>
+<td>0, 1（默 0）</td>
+<td>XPI 各级流水打拍以优化高频时序</td>
+</tr>
+<tr>
+<td><strong>3.2 每端口 (<code>_n</code>)</strong></td>
+<td><code>UMCTL2_A_TYPE_n</code> / <code>UMCTL2_PORT_DW_n</code> / <code>UMCTL2_A_SYNC_n</code></td>
+<td>1(AXI3)/2(AHB)/3(AXI4); 8…512; 0/1</td>
+<td>端口总线协议、位宽及同步/异步时钟模式</td>
+</tr>
+<tr>
+<td></td>
+<td><code>UMCTL2_STATIC_VIR_CH_n</code> / <code>UMCTL2_NUM_VIR_CH_n</code> / <code>UMCTL2_RRB_EXTRAM_n</code></td>
+<td>0/1; 1…32; 0/1</td>
+<td>RRB 静态/动态虚通道及外部双口 SRAM 开关</td>
+</tr>
+<tr>
+<td></td>
+<td><code>UMCTL2_RDWR_ORDERED_n</code> / <code>UMCTL2_XPI_USE2RAQ_n</code></td>
+<td>0, 1</td>
+<td>端口读写保序及双 RAQ（Blue/Red 队列，占 2 个 PA 端口）</td>
+</tr>
+<tr>
+<td><strong>3.3 AXI</strong></td>
+<td><code>UMCTL2_AXI_LOWPWR_NOPX_CNT</code> / <code>UMCTL2_A_NSAR</code> / <code>UMCTL2_SARMINSIZE</code></td>
+<td>0…1048576; 0…4; 1(256MB)…8(32GB)</td>
+<td>AXI 空闲拉低 <code>cactive</code> 计数值、SAR 区域个数与最小对齐块</td>
+</tr>
+<tr>
+<td></td>
+<td><code>UMCTL2_AXI_{RAQD,WAQD,RDQD,WDQD,WRQD}_n</code> / <code>UMCTL2_READ_DATA_INTERLEAVE_EN_n</code></td>
+<td>队列深度 2…128; 0/1</td>
+<td>异步端口建议队列深度 ≥10 保满流；不同 ARID 突发边界交织返回</td>
+</tr>
+<tr>
+<td><strong>3.4 AHB</strong></td>
+<td><code>UMCTL2_AHB_LITE_MODE_n</code> / <code>UMCTL2_AHB_SPLIT_MODE_n</code> / <code>UMCTL2_AHB_WRITE_RESP_MODE_n</code></td>
+<td>0/1; 0/1; 0(Buf)/1(Non-Buf)/2(Dyn)</td>
+<td>AHB-Lite 模式、SPLIT 支持与写响应模式</td>
+</tr>
+<tr>
+<td></td>
+<td><code>UMCTL2_AHB_NUM_MST_n</code> / <code>UMCTL2_AHB_HREADY_LOW_PERIOD_n</code> / <code>UMCTL2_AHB_*QD_n</code></td>
+<td>1…15(默 8); 10…200(默 100)</td>
+<td>活跃主控数、转 SPLIT 前拉低 <code>hready</code> 周期数与各队列深度</td>
+</tr>
+<tr>
+<td><strong>3.5 多通道</strong></td>
+<td><code>UMCTL2_LPDDR4_DUAL_CHANNEL</code> / <code>UMCTL2_ASYNC_LP4DCI_N_SYNC</code></td>
+<td>0/1; 2…4(默 2)</td>
+<td>LPDDR4 双通道模式及单通道握手同步级数</td>
+</tr>
+<tr>
+<td></td>
+<td><code>UMCTL2_SHARED_AC</code> / <code>UMCTL2_PROGCHN</code> / <code>UMCTL2_DATA_CHANNEL_INTERLEAVE_EN</code></td>
+<td>0, 1（默 0）</td>
+<td>Shared-AC、可编程单/双通道切换及 XPI 双通道地址交织</td>
+</tr>
+<tr>
+<td><strong>3.6 TB</strong></td>
+<td><code>UMCTL2_UVM_TESTS_EN</code> / <code>UMCTL2_RTL_ASSERTIONS_ALL_EN</code></td>
+<td>0/1; 0/1(默 1)</td>
+<td>仿真环境（VMM vs SV UVM）及 RTL SVA 断言总开关</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="第-7-章-外部信号接口总览（Chapter-4-P-361–458）">第 7 章 外部信号接口总览（Chapter 4, P.361–458）</h2>
+<p>手册第 4 章将 uMCTL2 顶层端口细分为 <strong>41 组接口（Section 4.1 ~ 4.41）</strong>。在双数据通道（<code>UMCTL2_DUAL_DATA_CHANNEL = 1</code>）下，核心、HIF、性能日志、信用计数与中断对应复制 <code>_dch1</code> 后缀组，DFI 侧在 LPDDR4 Dual Channel 下复制 <code>_ch1</code> 后缀组。</p>
+<table>
+<thead>
+<tr>
+<th>手册章节</th>
+<th>接口分组名称</th>
+<th>页码</th>
+<th>核心代表信号与功能说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>4.1</strong></td>
+<td>Clocks and Resets</td>
+<td>P.363</td>
+<td><code>core_ddrc_core_clk</code>, <code>core_ddrc_rstn</code>（及双通道 <code>_dch1</code>）</td>
+</tr>
+<tr>
+<td><strong>4.2</strong></td>
+<td>AXI Port <code>n</code> Global</td>
+<td>P.365</td>
+<td><code>aclk_n</code>, <code>aresetn_n</code>, <code>csysreq_n</code>, <code>csysack_n</code>, <code>cactive_n</code></td>
+</tr>
+<tr>
+<td><strong>4.3–4.4</strong></td>
+<td>AXI Port <code>n</code> Write Addr &amp; Parity</td>
+<td>P.366–369</td>
+<td><code>awid/awaddr/awlen/awsize/awburst/awlock/awcache/awprot/awvalid/awready_n</code>、<code>awqos/awurgent/awpoison/awregion_n</code>、<code>awpoison_intr_n</code>、<code>awparity_n</code>、<code>par_waddr_err_intr_n</code></td>
+</tr>
+<tr>
+<td><strong>4.5–4.6</strong></td>
+<td>AXI Port <code>n</code> Write Data &amp; Parity</td>
+<td>P.370–371</td>
+<td><code>wdata/wstrb/wlast/wvalid/wready_n</code>、<code>wparity_n</code>、<code>par_wdata_in_err_intr_n</code></td>
+</tr>
+<tr>
+<td><strong>4.7</strong></td>
+<td>AXI Port <code>n</code> Write Response</td>
+<td>P.372</td>
+<td><code>bid/bresp/bvalid/bready_n</code></td>
+</tr>
+<tr>
+<td><strong>4.8–4.9</strong></td>
+<td>AXI Port <code>n</code> Read Addr &amp; Parity</td>
+<td>P.373–377</td>
+<td><code>arid/araddr/arlen/arsize/arburst/arlock/arcache/arprot/arvalid/arready_n</code>、<code>arqos/arurgent/arurgentb/arurgentr/arpoison/arregion_n</code>、<code>arpoison_intr_n</code>、<code>arparity_n</code></td>
+</tr>
+<tr>
+<td><strong>4.10–4.11</strong></td>
+<td>AXI Port <code>n</code> Read Data &amp; Parity</td>
+<td>P.378–379</td>
+<td><code>rid/rdata/rresp/rlast/rvalid/rready_n</code>、<code>rparity_n</code>、<code>par_raddr_err_intr_n</code>、<code>par_rdata_err_intr_n</code></td>
+</tr>
+<tr>
+<td><strong>4.12</strong></td>
+<td>AHB Interface (Port <code>n</code>)</td>
+<td>P.380–381</td>
+<td><code>hclk/hresetn/hsel/haddr/hwrite/htrans/hsize/hburst/hprot/hwdata/hrdata/hready/hready_resp/hresp/hmaster/hmastlock/hsplitx_n</code></td>
+</tr>
+<tr>
+<td><strong>4.13</strong></td>
+<td>RRB Data RAM Interface</td>
+<td>P.382–383</td>
+<td><code>rdataram_din/dout/wr/re/raddr/waddr/din_par/dout_par_n</code>（含 <code>_dch1</code>），连接外部读重排双口 SRAM</td>
+</tr>
+<tr>
+<td><strong>4.14</strong></td>
+<td>Write Data Parity (DFI 侧)</td>
+<td>P.384</td>
+<td><code>par_wdata_out_err_intr</code>（ECC 编码器后 DFI 前写数据奇偶错误中断）</td>
+</tr>
+<tr>
+<td><strong>4.15</strong></td>
+<td>HIF Command Interface</td>
+<td>P.385–394</td>
+<td><code>hif_cmd_valid/type/addr/pri/latency/token/length/wdata_ptr/autopre/wdata_mask_full/stall</code>、<code>hif_go2critical_hpr/lpr/wr</code>、<code>hif_wdata_ptr/valid/addr_err</code>、<code>hif_lpr/wr/hpr_credit</code>、<code>hif_cmd_q_not_empty</code>（含 <code>_dch1</code>）</td>
+</tr>
+<tr>
+<td><strong>4.16</strong></td>
+<td>HIF Write Data Interface</td>
+<td>P.395–399</td>
+<td><code>hif_wdata_valid/wdata/wdata_mask/wdata_end/wdata_ecc/wdata_mask_ecc/wdata_stall/wdata_required</code>（含 <code>_dch1</code>）</td>
+</tr>
+<tr>
+<td><strong>4.17</strong></td>
+<td>HIF Read Data Interface</td>
+<td>P.400–402</td>
+<td><code>hif_rdata_valid/end/token/rdata/uncorr_ecc_err/ecc/addr_err</code>（含 <code>_dch1</code>）</td>
+</tr>
+<tr>
+<td><strong>4.18</strong></td>
+<td>Write Data RAM Interface</td>
+<td>P.403–405</td>
+<td><code>wdataram_din/dout/mask/wr/waddr/re/raddr/din_par/dout_par</code>（含 <code>_dch1</code>），连接外部写缓存双口 SRAM</td>
+</tr>
+<tr>
+<td><strong>4.19</strong></td>
+<td>Retry Write Data External SRAM</td>
+<td>P.406</td>
+<td><code>crc_parity_retry_wdata_fifo</code> 外部 SRAM 读写接口（用于 DDR4 CRC/Parity 重试写数据缓存）</td>
+</tr>
+<tr>
+<td><strong>4.20</strong></td>
+<td>Mode Register Read/Write</td>
+<td>P.407</td>
+<td><code>hif_mrr_data</code>, <code>hif_mrr_data_valid</code>（LPDDR2/3/4 MRR 及 DDR4 MPR 原始读回总线，含 <code>_dch1</code>）</td>
+</tr>
+<tr>
+<td><strong>4.21</strong></td>
+<td>DDRC Hardware Low Power</td>
+<td>P.408–409</td>
+<td><code>cactive_in_ddrc</code>, <code>csysreq_ddrc</code>, <code>csysack_ddrc</code>, <code>cactive_ddrc</code>，及 HWFFC 扩展 <code>csysmode_ddrc</code>, <code>csysfrequency_ddrc</code>, <code>csysdiscamdrain_ddrc</code>（含 <code>_dch1</code>）</td>
+</tr>
+<tr>
+<td><strong>4.22–4.23</strong></td>
+<td>DDRC Self Refresh &amp; Retry Debug</td>
+<td>P.410–411</td>
+<td><code>stat_ddrc_reg_selfref_type</code>（供外部自动 SR 门控时钟电路使用）；DDR4 Retry 调试观测信号</td>
+</tr>
+<tr>
+<td><strong>4.24</strong></td>
+<td>Performance Logging</td>
+<td>P.412–422</td>
+<td>40+ 组单周期事件脉冲：<code>perf_hif_*</code>、<code>perf_read/act_bypass</code>、<code>perf_dfi_wr/rd_data_cycles</code>、<code>perf_*_xact_when_critical</code>、<code>perf_op_is_*</code>、<code>perf_rdwr_transitions</code>、<code>perf_write_combine</code>、<code>perf_war/raw/waw_hazard</code>、<code>perf_rank/bank/bg/cid</code>（含 <code>_dch1</code>）</td>
+</tr>
+<tr>
+<td><strong>4.25–4.26</strong></td>
+<td>Credit Counters &amp; Port Arbiter</td>
+<td>P.423–425</td>
+<td><code>lpr/hpr/wr_credit_cnt[6:0]</code>（实时信用余量）；<code>pa_rmask[((2*NPORTS)-1):0]</code>、<code>pa_wmask[(NPORTS-1):0]</code>（外部动态屏蔽 PA 读写端口）</td>
+</tr>
+<tr>
+<td><strong>4.27</strong></td>
+<td>ECC Scrubber (SBR)</td>
+<td>P.426</td>
+<td><code>sbr_clk</code>, <code>sbr_resetn</code>, <code>sbr_done_intr</code>, <code>sbr_address_range_mask</code>（形如 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>n</mi></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^n - 1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7477em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>）</td>
+</tr>
+<tr>
+<td><strong>4.28</strong></td>
+<td>DFI Control Interface</td>
+<td>P.427–430</td>
+<td><code>dfi_cid</code>, <code>dfi_act_n</code>, <code>dfi_address</code>, <code>dfi_bank</code>, <code>dfi_bg</code>, <code>dfi_ras/cas/we_n</code>, <code>dfi_cke</code>, <code>dfi_cs</code>, <code>dfi_odt</code>, <code>dfi_reset_n</code>, <code>dfi_geardown_en</code>（含 <code>_ch1</code>）</td>
+</tr>
+<tr>
+<td><strong>4.29</strong></td>
+<td>LPDDR4 Init Handshake</td>
+<td>P.431</td>
+<td><code>dfi_reset_n_in</code>, <code>dfi_reset_n_ref</code>（配合 4.32 <code>init_mr_done_in/out</code> 实现双通道同步初始化）</td>
+</tr>
+<tr>
+<td><strong>4.30</strong></td>
+<td>DFI Write Data Interface</td>
+<td>P.432–434</td>
+<td><code>dfi_wrdata</code>, <code>dfi_wrdata_en</code>, <code>dfi_wrdata_mask</code>（写 DBI 复用）, <code>dfi_wrdata_cs</code>（含 <code>_ch1</code>）</td>
+</tr>
+<tr>
+<td><strong>4.31</strong></td>
+<td>DFI Read Data Interface</td>
+<td>P.435–436</td>
+<td><code>dfi_rddata_en</code>, <code>dfi_rddata</code>, <code>dfi_rddata_valid</code>, <code>dfi_rddata_dbi</code>, <code>dfi_rddata_cs</code>（含 <code>_ch1</code>）</td>
+</tr>
+<tr>
+<td><strong>4.32</strong></td>
+<td>Non-DFI PHY Sideband</td>
+<td>P.437</td>
+<td>非 DFI 扩展边带信号（含 LPDDR4 <code>init_mr_done_in/out</code> 等）</td>
+</tr>
+<tr>
+<td><strong>4.33</strong></td>
+<td>DFI Update Interface</td>
+<td>P.438–441</td>
+<td><code>dfi_ctrlupd_req/ack/ack2</code>, <code>dfi_phyupd_req/type/ack</code>（含 <code>_ch1</code>）</td>
+</tr>
+<tr>
+<td><strong>4.34</strong></td>
+<td>DFI Status Interface</td>
+<td>P.442–443</td>
+<td><code>dfi_dram_clk_disable</code>, <code>dfi_parity_in</code>, <code>dfi_alert_n</code>, <code>dfi_init_start</code>, <code>dfi_init_complete</code>, <code>dfi_frequency[4:0]</code>（含 <code>_ch1</code>）</td>
+</tr>
+<tr>
+<td><strong>4.35</strong></td>
+<td>DFI Training Interface</td>
+<td>P.444–446</td>
+<td><code>dfi_rdlvl_mode</code>, <code>dfi_rdlvl_gate_mode</code>, <code>dfi_wrlvl_mode</code>（均固定支持 <code>2'b11</code> PHY Independent，含 <code>_ch1</code>）</td>
+</tr>
+<tr>
+<td><strong>4.36</strong></td>
+<td>DFI Low Power Interface</td>
+<td>P.447–448</td>
+<td><code>dfi_lp_req</code>, <code>dfi_lp_wakeup[3:0]</code>, <code>dfi_lp_ack</code>（含 <code>_ch1</code>）</td>
+</tr>
+<tr>
+<td><strong>4.37</strong></td>
+<td>DFI Master (PHY Master)</td>
+<td>P.449–450</td>
+<td><code>dfi_phymstr_req</code>, <code>dfi_phymstr_cs_state</code>, <code>dfi_phymstr_state_sel</code>, <code>dfi_phymstr_type[1:0]</code>, <code>dfi_phymstr_ack</code>（含 <code>_ch1</code>）</td>
+</tr>
+<tr>
+<td><strong>4.38</strong></td>
+<td>Interrupts</td>
+<td>P.451–452</td>
+<td><code>ecc_corrected_err_intr</code>, <code>ecc_uncorrected_err_intr</code>, <code>dfi_alert_err_intr</code>, <code>dfi_alert_err_fatl_intr</code>, <code>dfi_alert_err_max_reached_intr</code>（含 <code>_dch1</code>）</td>
+</tr>
+<tr>
+<td><strong>4.39</strong></td>
+<td>APB Slave Interface</td>
+<td>P.453–454</td>
+<td><code>scanmode</code>, <code>pclk</code>, <code>presetn</code>, <code>paddr</code>, <code>pwdata</code>, <code>pwrite</code>, <code>psel</code>, <code>penable</code>, <code>pready</code>, <code>prdata</code>, <code>pslverr</code></td>
+</tr>
+<tr>
+<td><strong>4.40</strong></td>
+<td>Per-bank Refresh Bank Number</td>
+<td>P.455</td>
+<td><code>hif_refresh_req_bank</code>（含 <code>_dch1</code>），暴露当前 Per-bank 刷新目标 Bank 号</td>
+</tr>
+<tr>
+<td><strong>4.41</strong></td>
+<td>Refresh Control Interface</td>
+<td>P.456–457</td>
+<td><code>hif_refresh_req</code>, <code>hif_refresh_req_cnt</code>, <code>hif_refresh_req_derate[2:0]</code>, <code>hif_refresh_active</code>, <code>hif_cmd_refresh_en</code>（含 <code>_dch1</code>），用于外部协同刷新控制</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="第-8-章-寄存器地址映射与编程规范（Chapter-5-P-459–1206）">第 8 章 寄存器地址映射与编程规范（Chapter 5, P.459–1206）</h2>
+<blockquote>
+<p><strong>重要提示（Page 459）</strong>：由于 uMCTL2 是高度可配置 IP，实际工程中具体存在的寄存器、位域与精确偏移应以 <code>coreConsultant</code> 生成的 <code>workspace/report/ComponentRegisters.html</code>（或 <code>.xml</code>）为准；本章索引基于全特性超集手册整理，供架构设计与驱动开发速查。</p>
+</blockquote>
+<h3 id="8-1-访问属性、编程分类与定时计算规范（P-459–463）">8.1 访问属性、编程分类与定时计算规范（P.459–463）</h3>
+<ol>
+<li><strong>内存访问属性（<code>Table 5-1 ~ Table 5-3, P.460–461</code>）</strong>：
+<ul>
+<li>采用 <code>&lt;ReadBehavior&gt;/&lt;WriteBehavior&gt;</code> 标记：常见如 <code>R</code>（只读）、<code>W</code>（只写）、<code>R/W</code>（读写）、<code>R/W1C</code>（写 1 清零）、<code>RC/W1C</code>（读清或写 1 清）、<code>R/Wo</code>（仅可写一次），以及 <code>W1S/W1T/W0C/WC/WS/WM</code> 等扩展属性。</li>
+<li>IP-XACT 可选属性：<code>Volatile</code>（硬件可自主改变值，连续读不保证一致）、<code>Testable</code>、<code>Reset Mask</code>（复位值由引脚或 RAM 决定）、<code>* Varies</code>（属性随配置参数变化）。</li>
+</ul>
+</li>
+<li><strong>三类编程模式（Page 461）</strong>：
+<ul>
+<li><strong>Static</strong>：仅可在控制器处于复位态时写入。</li>
+<li><strong>Dynamic</strong>：可在正常运行期间任意时刻写入。</li>
+<li><strong>Quasi-Dynamic（共 4 个 Group）</strong>：可在复位态或特定运行条件下写入，修改时须配合 <code>SWCTL.sw_done = 0 → 写寄存器 → SWCTL.sw_done = 1 → 轮询 SWSTAT.sw_done_ack == 1</code> 握手生效。</li>
+</ul>
+</li>
+<li><strong><code>x32</code> / <code>x1024</code> / <code>x4096</code> 共享定时器与舍入规范（Notes on Timing Registers, P.462–463）</strong>：
+<ul>
+<li>控制器内部共享三个自由运行脉冲定时器（分别每 32 / 1,024 / 4,096 个时钟周期输出 1 个脉冲），所有含 <code>x32</code> / <code>x1024</code> / <code>x4096</code> 后缀的字段计数其脉冲数，启动时刻与定时器相位无固定关系：
+<ul>
+<li>编程值 <code>0</code> = <code>0</code> 周期；编程值 <code>1</code> = <code>1 .. N</code> 周期；编程值 <code>2</code> = <code>N+1 .. 2N</code> 周期（<code>N ∈ {32, 1024, 4096}</code>）。</li>
+</ul>
+</li>
+<li><strong>舍入原则</strong>：
+<ul>
+<li><strong>最小延迟类（绝大多数时序）</strong>：必须采用 <strong><code>RoundUp(X/Y)</code></strong>，并选取保证最坏短脉冲间隔仍 <strong>始终 <code>≥</code> 协议需求值</strong> 的最小编程值；</li>
+<li><strong>最大延迟 / 标称刷新周期类</strong>（明确包括 <strong><code>RFSHTMG.t_rfc_nom_x32</code></strong> 与 <strong><code>DRAMTMG0.t_ras_max</code></strong>）：必须采用 <strong><code>RoundDown(X/Y)</code></strong>，保证最坏长脉冲间隔仍 <strong>始终 <code>≤</code> 协议上限</strong>。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<h3 id="8-2-七大寄存器地址块总览（Table-5-4-P-463）">8.2 七大寄存器地址块总览（Table 5-4, P.463）</h3>
+<table>
+<thead>
+<tr>
+<th>序号</th>
+<th>地址块名称（Address Block）</th>
+<th>偏移范围</th>
+<th>存在条件（Exists）</th>
+<th>手册页码</th>
+<th>功能定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong><code>UMCTL2_REGS</code></strong></td>
+<td><code>0x000–0x390</code></td>
+<td>Always</td>
+<td>P.464–816</td>
+<td>DDRC 核心主寄存器组（含控制/状态/刷新/ECC/时序/DFI/映射/ODT/调度/校验）</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong><code>UMCTL2_MP</code></strong></td>
+<td><code>0x3fc–0xf34</code></td>
+<td>Always（具体字段视 <code>INCL_ARB</code>）</td>
+<td>P.817–853</td>
+<td>多端口 XPI/PA 配置、每端口 QoS/VC、SAR 区域、ECC Scrubber 与 <code>PDCH</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong><code>UMCTL2_REGS_DCH1</code></strong></td>
+<td><code>0x1b04–0x1e78</code>（<code>+0x1b00</code>）</td>
+<td><code>UMCTL2_DUAL_DATA_CHANNEL == 1</code></td>
+<td>P.854–946</td>
+<td>双数据通道 Channel 1 独立寄存器子集（状态/MR/低功耗/ECC/CRC/ZQ/ODT/DBG）</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong><code>UMCTL2_REGS_FREQ1</code></strong></td>
+<td><code>0x2020–0x2240</code>（<code>+0x2000</code>）</td>
+<td><code>UMCTL2_FAST_FREQUENCY_CHANGE == 1</code></td>
+<td>P.947–1023</td>
+<td>频点 1 阴影寄存器组（38 个频率相关寄存器，由 <code>MSTR.frequency_mode</code> / <code>MSTR2</code> 切换）</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong><code>UMCTL2_REGS_ADDRMAP_ALT</code></strong></td>
+<td><code>0x23f8–0x2424</code></td>
+<td><code>UMCTL2_HET_RANK == 1</code></td>
+<td>P.1024–1052</td>
+<td>异构 Rank（如 SDRAM+ST-MRAM）第二套地址映射寄存器 <code>ADDRMAP0_ALT–11_ALT</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong><code>UMCTL2_REGS_FREQ2</code></strong></td>
+<td><code>0x3020–0x3240</code>（<code>+0x3000</code>）</td>
+<td><code>UMCTL2_FREQUENCY_NUM &gt; 2</code></td>
+<td>P.1053–1129</td>
+<td>频点 2 阴影寄存器组（结构与 <code>FREQ1</code> 完全镜像，偏移 <code>+0x1000</code>）</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong><code>UMCTL2_REGS_FREQ3</code></strong></td>
+<td><code>0x4020–0x4240</code>（<code>+0x4000</code>）</td>
+<td><code>UMCTL2_FREQUENCY_NUM &gt; 3</code></td>
+<td>P.1130–1206</td>
+<td>频点 3 阴影寄存器组（结构与 <code>FREQ1</code> 完全镜像，偏移 <code>+0x2000</code>）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="8-3-UMCTL2-REGS-核心寄存器速查表（Section-5-1-Table-5-5-P-464–816）">8.3 <code>UMCTL2_REGS</code> 核心寄存器速查表（Section 5.1, Table 5-5, P.464–816）</h3>
+<table>
+<thead>
+<tr>
+<th>功能分组</th>
+<th>偏移地址（Hex）</th>
+<th>寄存器名（附详情起始页）</th>
+<th>核心功能摘要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>主控与状态</strong></td>
+<td><code>0x000</code> / <code>0x004</code> / <code>0x008</code> / <code>0x028</code></td>
+<td><code>MSTR</code>(P.471), <code>STAT</code>(P.479), <code>MSTR1</code>(P.482), <code>MSTR2</code>(P.497)</td>
+<td>协议选择/位宽/突发/频比/Geardown/2T/Rank；运行与 SR 状态；MRAM/双映射选择；多频点目标选择</td>
+</tr>
+<tr>
+<td><strong>模式寄存器访问</strong></td>
+<td><code>0x00c</code>–<code>0x01c</code></td>
+<td><code>MRCTRL3</code>(P.484), <code>MRCTRL0</code>(P.485), <code>MRCTRL1</code>(P.490), <code>MRSTAT</code>(P.491), <code>MRCTRL2</code>(P.493)</td>
+<td>MRR/MRW/MPR/PDA/PBA 触发控制、数据/Rank/颗粒选择与忙状态</td>
+</tr>
+<tr>
+<td><strong>温度降额</strong></td>
+<td><code>0x020</code>–<code>0x024</code></td>
+<td><code>DERATEEN</code>(P.494), <code>DERATEINT</code>(P.496)</td>
+<td>LPDDR2/3/4 自动 MR4 轮询间隔与高温降额使能/增量</td>
+</tr>
+<tr>
+<td><strong>低功耗与 HWFFC</strong></td>
+<td><code>0x030</code>–<code>0x040</code></td>
+<td><code>PWRCTL</code>(P.498), <code>PWRTMG</code>(P.502), <code>HWLPCTL</code>(P.504), <code>HWFFCCTL</code>(P.506), <code>HWFFCSTAT</code>(P.508)</td>
+<td>PD/SR/DPD/MPSM/时钟停振开关与超时；DDRC HWLP；LPDDR4 HWFFC 控制与状态</td>
+</tr>
+<tr>
+<td><strong>刷新控制与时序</strong></td>
+<td><code>0x050</code>–<code>0x06c</code></td>
+<td><code>RFSHCTL0/1/2/4/3</code>(P.510–519), <code>RFSHTMG/1</code>(P.523–526), <code>RFSHCTL5</code>(P.527)</td>
+<td>突发/单次/Per-bank/FGR 刷新、多 Rank &amp; 3DS 错峰初值、MRAM 屏蔽、<code>tREFI</code>/<code>tRFC</code>/<code>tRFC_dlr</code></td>
+</tr>
+<tr>
+<td><strong>ECC（SECDED）</strong></td>
+<td><code>0x070</code>–<code>0x0bc</code></td>
+<td><code>ECCCFG0/1</code>(P.528–530), <code>ECCSTAT/CLR/ERRCNT</code>(P.532–536), <code>ECCCADDR0/1</code>, <code>ECCCSYN0–2</code>, <code>ECCBITMASK0–2</code>, <code>ECCUADDR0/1</code>, <code>ECCUSYN0–2</code>, <code>ECCPOISONADDR0/1</code>(P.552–554)</td>
+<td>ECC 模式/Scrub/Test/投毒配置；CE/UE 计数、地址、伴随式与比特掩码日志；投毒地址</td>
+</tr>
+<tr>
+<td><strong>CRC &amp; CA Parity</strong></td>
+<td><code>0x0c0</code>–<code>0x0cc</code></td>
+<td><code>CRCPARCTL0/1/2</code>(P.555–563), <code>CRCPARSTAT</code>(P.567)</td>
+<td>DDR4 CRC/CA Parity/Retry 使能、保持时间、软件介入与告警/致命错误状态</td>
+</tr>
+<tr>
+<td><strong>SDRAM 初始化</strong></td>
+<td><code>0x0d0</code>–<code>0x0ec</code></td>
+<td><code>INIT0</code> ~ <code>INIT7</code>(P.571–582)</td>
+<td><code>skip_dram_init</code>、复位/CKE 延时、各协议 MR0–MR6 初始值、ZQinit 延时</td>
+</tr>
+<tr>
+<td><strong>DIMM/Rank/通道</strong></td>
+<td><code>0x0f0</code> / <code>0x0f4</code> / <code>0x0fc</code></td>
+<td><code>DIMMCTL</code>(P.583), <code>RANKCTL</code>(P.588), <code>CHCTL</code>(P.593)</td>
+<td>地址镜像/Staggered CS/Output Inversion；跨 Rank 读写间隔；Shared-AC 单双通道切换</td>
+</tr>
+<tr>
+<td><strong>SDRAM 时序</strong></td>
+<td><code>0x100</code>–<code>0x144</code></td>
+<td><code>DRAMTMG0</code> ~ <code>DRAMTMG17</code>(P.594–631)</td>
+<td>全协议 Bank/Rank/Global/SR/Geardown/MPSM/PDA/LPDDR4/3DS/HWFFC VRCG 动静态时序</td>
+</tr>
+<tr>
+<td><strong>MRAM 时序</strong></td>
+<td><code>0x170</code>–<code>0x17c</code></td>
+<td><code>MRAMTMG0/1/4/9</code>(P.632–637)</td>
+<td>DDR4 ST-MRAM 专属 7 项扩展位宽时序参数</td>
+</tr>
+<tr>
+<td><strong>ZQ 校准</strong></td>
+<td><code>0x180</code>–<code>0x18c</code></td>
+<td><code>ZQCTL0/1/2</code>(P.638–643), <code>ZQSTAT</code>(P.644)</td>
+<td>ZQCL/ZQCS/ZQReset 等待周期、自动间隔与软件 ZQ Reset 触发/状态</td>
+</tr>
+<tr>
+<td><strong>DFI 与 DBI</strong></td>
+<td><code>0x190</code>–<code>0x1c4</code></td>
+<td><code>DFITMG0/1</code>(P.645–649), <code>DFILPCFG0/1</code>(P.651–655), <code>DFIUPD0–2</code>(P.657–661), <code>DFIMISC</code>(P.662), <code>DFITMG2/3</code>(P.665–666), <code>DFISTAT</code>(P.667), <code>DBICTL</code>(P.668), <code>DFIPHYMSTR</code>(P.670)</td>
+<td>DFI 读写/控制/Geardown 时序、DFI LP 唤醒、MC/PHY Update、PHY init 门控、DM/DBI、PHY Master</td>
+</tr>
+<tr>
+<td><strong>地址映射</strong></td>
+<td><code>0x200</code>–<code>0x230</code></td>
+<td><code>ADDRMAP0</code> ~ <code>ADDRMAP12</code>(P.671–700)</td>
+<td>HIF 位到 CS / DCH / CID / BG / Bank / Row / Column 映射偏移</td>
+</tr>
+<tr>
+<td><strong>ODT 配置</strong></td>
+<td><code>0x240</code>–<code>0x244</code>、<code>0x2a0</code>–<code>0x2dc</code></td>
+<td><code>ODTCFG</code>(P.701), <code>ODTMAP</code>(P.706), <code>ODTMAPK0</code> ~ <code>ODTMAPK15</code>(P.727–742)</td>
+<td>读写 ODT 延迟与保持周期；Rank ODT 驱动映射（及 16-Rank 扩展表）</td>
+</tr>
+<tr>
+<td><strong>调度与防饿死</strong></td>
+<td><code>0x250</code>–<code>0x26c</code></td>
+<td><code>SCHED</code>(P.710), <code>SCHED1</code>(P.713), <code>PERFHPR1</code>(P.714), <code>PERFLPR1</code>(P.715), <code>PERFWR1</code>(P.716)</td>
+<td>Read CAM 划分、读写偏好/换向间隙、Page Close 计时器、HPR/LPR/WR 饿死与 Critical 连发长度</td>
+</tr>
+<tr>
+<td><strong>DDR4 DQ 映射</strong></td>
+<td><code>0x280</code>–<code>0x294</code></td>
+<td><code>DQMAP0</code> ~ <code>DQMAP5</code>(P.717–726)</td>
+<td>16 个数据 nibble + 2 个 ECC nibble 走线重排及奇 Rank 交换开关</td>
+</tr>
+<tr>
+<td><strong>调试与准动态握手</strong></td>
+<td><code>0x300</code>–<code>0x310</code>、<code>0x320</code>–<code>0x324</code></td>
+<td><code>DBG0/1</code>(P.743–745), <code>DBGCAM</code>(P.746), <code>DBGCMD</code>(P.749), <code>DBGSTAT</code>(P.756), <code>SWCTL</code>(P.763), <code>SWSTAT</code>(P.764)</td>
+<td>关 Bypass/WC/DQ 队列；观测管道与 CAM 空；软件发 REF/ZQCS/CTRLUPD；准动态 <code>sw_done</code>/<code>ack</code></td>
+</tr>
+<tr>
+<td><strong>片上奇偶校验</strong></td>
+<td><code>0x330</code>–<code>0x368</code></td>
+<td><code>OCPARCFG0–3</code>(P.765–772), <code>OCPARSTAT0/1</code>(P.773–780), <code>OCPARWLOG0–2</code>, <code>OCPARAWLOG0/1</code>, <code>OCPARRLOG0/1</code>, <code>OCPARARLOG0/1</code>(P.787–797)</td>
+<td>读写数据/地址校验开关、Parity Poisoning、错误中断状态与最后一次出错地址/字节日志</td>
+</tr>
+<tr>
+<td><strong>Poison / ADVECC / HIF</strong></td>
+<td><code>0x36c</code>–<code>0x390</code></td>
+<td><code>POISONCFG/STAT</code>(P.798–800), <code>ADVECCINDEX/STAT</code>(P.809–811), <code>ECCPOISONPAT0–2</code>(P.813–815), <code>HIFCTL</code>(P.816)</td>
+<td>AXI 事务投毒配置与状态；ADVECC 间接索引/状态/投毒码型；HIF 控制</td>
+</tr>
+</tbody>
+</table>
+<h3 id="8-4-UMCTL2-MP-与扩展寄存器块要点（Sections-5-2–5-7-P-817–1206）">8.4 <code>UMCTL2_MP</code> 与扩展寄存器块要点（Sections 5.2–5.7, P.817–1206）</h3>
+<ol>
+<li><strong><code>UMCTL2_MP</code>（<code>0x3fc–0xf34</code>, Table 5-176, P.817–853）</strong>：
+<ul>
+<li><strong>全局状态与公共配置</strong>：<code>PSTAT</code>（<code>0x3fc</code>，16 端口读写忙位）、<code>PCCFG</code>（<code>0x400</code>，Page Match / 仲裁公共设置）。</li>
+<li><strong>每端口寄存器组</strong>（端口 <code>n ∈ [0..15]</code>，步进 <code>0xb0</code>）：
+<ul>
+<li><code>PCFGR_n</code>（<code>0x404 + 0xb0*n</code>）、<code>PCFGW_n</code>（<code>0x408 + 0xb0*n</code>）、<code>PCFGC_n</code>（<code>0x40c + 0xb0*n</code>，含 AHB 字节序）；</li>
+<li><code>PCFGIDMASKCHm_n</code>（<code>0x410 + 0xb0*n + 0x8*m</code>）与 <code>PCFGIDVALUECHm_n</code>（<code>0x414 + 0xb0*n + 0x8*m</code>，<code>m ∈ [0..15]</code>，静态虚通道匹配）；</li>
+<li><code>PCTRL_n</code>（<code>0x490 + 0xb0*n</code>，<code>port_en</code> 端口总开关）；</li>
+<li><code>PCFGQOS0/1_n</code>（<code>0x494/0x498 + 0xb0*n</code>，读 QoS 映射与超时）与 <code>PCFGWQOS0/1_n</code>（<code>0x49c/0x4a0 + 0xb0*n</code>，写 QoS 映射与超时）。</li>
+</ul>
+</li>
+<li><strong>SAR / SBR / 通道绑定</strong>：<code>SARBASEn</code> / <code>SARSIZEn</code>（<code>0xf04 + 0x8*n</code> / <code>0xf08 + 0x8*n</code>，<code>n ∈ [0..3]</code>）、<code>SBRCTL</code>（<code>0xf24</code>）、<code>SBRSTAT</code>（<code>0xf28</code>）、<code>SBRWDATA0/1</code>（<code>0xf2c/0xf30</code>）、<code>PDCH</code>（<code>0xf34</code>，非交织双通道端口静态绑定）。</li>
+</ul>
+</li>
+<li><strong><code>UMCTL2_REGS_DCH1</code>（<code>+0x1b00</code>, Table 5-196, P.854–946）</strong>：包含 Channel 1 独立维护的 <code>STAT</code>、<code>MRCTRL0–3/MRSTAT</code>、<code>PWRCTL/PWRTMG/HWLPCTL</code>、ECC 日志/状态、CRC/Parity 统计、<code>ZQCTL2/ZQSTAT</code>、<code>DFISTAT</code>、<code>ODTMAP/ODTMAPK0–15</code>、<code>DBG1/DBGCAM/DBGCMD/DBGSTAT</code> 与 <code>ADVECCSTAT</code>。</li>
+<li><strong><code>UMCTL2_REGS_FREQ1 / FREQ2 / FREQ3</code>（<code>+0x2000</code> / <code>+0x3000</code> / <code>+0x4000</code>, P.947–1206）</strong>：每组固定镜像 <strong>38 个频率相关寄存器</strong>：<code>DERATEEN/INT</code>、<code>RFSHCTL0/RFSHTMG/RFSHTMG1/RFSHCTL5</code>、<code>INIT3/4/6/7</code>、<code>DRAMTMG0–17</code>、<code>MRAMTMG0/1/4/9</code>、<code>ZQCTL0</code>、<code>DFITMG0–3</code>、<code>ODTCFG</code>。</li>
+<li><strong><code>UMCTL2_REGS_ADDRMAP_ALT</code>（<code>0x23f8–0x2424</code>, P.1024–1052）</strong>：异构 Rank 第二套地址映射表 <code>ADDRMAP0_ALT</code> ~ <code>ADDRMAP11_ALT</code>。</li>
+</ol>
+<hr>
+<h2 id="第-9-章-附录摘要与版本演进（Appendices-A–C-Revision-History-P-17–21-1207–1242）">第 9 章 附录摘要与版本演进（Appendices A–C &amp; Revision History, P.17–21, 1207–1242）</h2>
+<h3 id="9-1-Appendix-A：数据通道映射示例索引（P-1207–1218）">9.1 Appendix A：数据通道映射示例索引（P.1207–1218）</h3>
+<p>附录 A 以 <strong>32-bit 内存接口、AXI 地址内存对齐</strong> 为基准（同时适用于读与写），通过 17 幅完整映射图直观展示 AXI Beat → HIF Beat → DFI/SDRAM Byte Lane 的映射关系（其中 <strong>HW 1:1/1:2</strong> 对应 <code>MEMC_PROG_FREQ_RATIO=0</code>，<strong>SW 1:1/1:2</strong> 对应 <code>MEMC_PROG_FREQ_RATIO=1</code>）：</p>
+<ul>
+<li><strong>Native-sized</strong>：<code>Figure A-1</code>（FBW 1:1, P.1208）、<code>Figure A-2</code>（HBW 1:1, P.1208）、<code>Figure A-3</code>（QBW 1:1, P.1209）、<code>Figure A-4</code>（HBW 1:2, P.1209）。</li>
+<li><strong>Down-sized</strong>：<code>Figure A-5</code>（FBW 1:1, P.1210）、<code>Figure A-6</code>（HBW 1:1, P.1211）、<code>Figure A-7</code>（QBW 1:1, P.1211）、<code>Figure A-8</code>（FBW 1:2, P.1212）。</li>
+<li><strong>Up-sized</strong>：<code>Figure A-9</code>（FBW 1:1, P.1213）、<code>Figure A-10</code>（HBW 1:1, P.1213）、<code>Figure A-11</code>（QBW 1:1, P.1214）、<code>Figure A-12</code>（FBW 1:2, P.1214）、<code>Figure A-13</code>（HBW 1:2, P.1215）。</li>
+<li><strong>Dual Channel（FBW 1:2）</strong>：<code>Figure A-14</code>（双通道交织，<code>addrmap_dch_bit0=1</code> 映射至 <code>HIF[3]</code>, P.1216）、<code>Figure A-15</code>（无交织，全路由 Ch0, P.1217）。</li>
+<li><strong>SW 可编程频比（FBW Native）</strong>：<code>Figure A-16</code>（SW 1:2, P.1218）、<code>Figure A-17</code>（SW 1:1, P.1218）。</li>
+</ul>
+<h3 id="9-2-Appendix-B：性能、面积功耗与空闲延迟分析（P-1219–1230）">9.2 Appendix B：性能、面积功耗与空闲延迟分析（P.1219–1230）</h3>
+<ol>
+<li><strong>时序能力（Section B.1, P.1220）</strong>：<code>core_ddrc_core_clk</code> 典型最高频率为 <strong>400 MHz ~ 800 MHz</strong>（视工艺角与配置而定）；例如 400 MHz 在 1:1 频比下支持 DDR3-800，在 1:2 频比下即可支持 DDR3-1600。</li>
+<li><strong>典型面积与功耗基准（Section B.2, Table B-1, P.1220–1223）</strong>：
+<ul>
+<li>评估基准：TSMC 45nm (45G)，DC Topographical 综合（目标 586 MHz，含 DFT/scan），PrimeTimePX 跑 DDR2-800E（1:1 @ 400 MHz，1:2 @ 200 MHz）：
+<ul>
+<li>全默认（CAM=32, 1:1, 16-bit, 1 AXI 端口, 内部 RRB）：约 <strong>281.5K 等效门 / 23.6 mW</strong>；改外部 RRB 降至 <strong>234.0K 门 / 26.4 mW</strong>；去仲裁器（单 HIF）降至 <strong>183.4K 门 / 27.3 mW</strong>。</li>
+<li>1:2 频比相较 1:1 面积略增（如 32-entry/64-bit：384.8K vs 313.7K 门），但因核心时钟频率减半、动态功耗更低（22.7 mW vs 27.5 mW）。</li>
+<li>典型特性增量：ECC（32-bit）约 316.8K 门；4 Ranks 约 376.9K 门；8 AXI 端口约 580.1K 门（50.5 mW）；DDR4 + RMW + Dual HIF 约 364.6K 门（65.2 mW）。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>空闲读写延迟分解（Section B.3, P.1224–1230）</strong>：
+<ul>
+<li>写延迟完整阶段分解图与周期表 <code>见手册 Section B.3.1, Figure B-1 &amp; Table B-2, Pages 1224–1227</code>；</li>
+<li>读延迟完整阶段分解图与周期表（含 CAM 路径 4–5 周期 vs Bypass 路径 2–3 周期对比）<code>见手册 Section B.3.2, Figure B-2 &amp; Table B-3, Pages 1228–1230</code>。</li>
+<li>内部 DFI 写延迟换算（P.1227）：
+<ul>
+<li><code>MEMC_FREQ_RATIO = 1</code>：<code>tphy_wrlat_int = DFITMG0.dfi_tphy_wrlat</code>；<code>tphy_wrdata_int = DFITMG0.dfi_tphy_wrdata</code>。</li>
+<li><code>MEMC_FREQ_RATIO = 2</code> 且 <code>DFITMG0.dfi_wrdata_use_dfi_phy_clk = 1</code>：<code>tphy_wrlat_int = dfi_tphy_wrlat[0] ? ((dfi_tphy_wrlat + 1) &gt;&gt; 2) : (dfi_tphy_wrlat &gt;&gt; 2)</code>（<code>tphy_wrdata_int</code> 同式）；否则直接取原寄存器值。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<h3 id="9-3-Appendix-C：核心内部派生参数速查（P-1231–1242-Table-C-1）">9.3 Appendix C：核心内部派生参数速查（P.1231–1242, Table C-1）</h3>
+<p>附录 C 定义了不可直接配置、仅供信号宽度和寄存器 <code>Exists</code> 表达式引用的内部派生参数，最常用的计算公式如下：</p>
+<ul>
+<li><strong>数据与地址总线派生位宽</strong>：
+<ul>
+<li><code>MEMC_DFI_ADDR_WIDTH</code>：LPDDR2 = 20，DDR4 = 18，其余 = 16；<code>MEMC_BG_BITS</code>：DDR4 = 2，其余 = 0；<code>MEMC_BANK_BITS = 3</code>。</li>
+<li><code>MEMC_DFI_DATA_WIDTH = MEMC_DRAM_DATA_WIDTH × (MEMC_FREQ_RATIO == 2 ? 4 : 2)</code>；<code>MEMC_DRAM_ECC_WIDTH = (MEMC_SIDEBAND_ECC_EN ? 8 : 0)</code>。</li>
+<li><code>MEMC_HIF_ADDR_WIDTH = UMCTL2_LRANK_BITS + UMCTL2_DATA_CHANNEL_INTERLEAVE_EN + (DDR4 ? 32 : DDR3 ? 31 : LPDDR2 ? 30 : 29)</code>（上限 36）。</li>
+<li><code>UMCTL2_APB_AW</code>：4 频点 = 15，FFC 或 <code>HET_RANK</code> = 14，Shared-AC 或 LPDDR4 Dual = 13，其余 = 12。</li>
+</ul>
+</li>
+<li><strong>模式与队列派生标志</strong>：<code>UMCTL2_DUAL_DATA_CHANNEL</code>（Shared-AC 或 LPDDR4 Dual 时为 1）、<code>UMCTL2_NUM_DFI</code>（LPDDR4 Dual 时为 2）、<code>MEMC_WRDATA_CYCLES = MEMC_BURST_LENGTH / (MEMC_FREQ_RATIO × 2)</code>、<code>UMCTL2_TOKENW = log2(MEMC_NO_OF_ENTRY)</code>、<code>UMCTL2_INT_NPORTS_DATA = UMCTL2_A_NPORTS + UMCTL2_SBR_EN</code>。</li>
+</ul>
+<h3 id="9-4-版本演进摘要（Revision-History-P-17–21）">9.4 版本演进摘要（Revision History, P.17–21）</h3>
+<table>
+<thead>
+<tr>
+<th>版本</th>
+<th>发布日期</th>
+<th>核心新增与演进特性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>2.40a</strong></td>
+<td>Oct 2014</td>
+<td>新增 LPDDR4 支持、<code>MEMC_BURST_LENGTH = 16</code>、Shared-AC / 双数据通道；明确 1:1 不支持可编程 Preamble 与 1:2 不支持 BL2</td>
+</tr>
+<tr>
+<td><strong>2.50a</strong></td>
+<td>Mar 2015</td>
+<td>新增 Wrap 突发展开说明、DDR4 LRDIMM <strong>PBA</strong>、<strong>DDR4 ST-MRAM</strong> 支持、以及 Appendix A 数据通道映射图集</td>
+</tr>
+<tr>
+<td><strong>2.51a</strong></td>
+<td>Oct 2015</td>
+<td>新增 <strong>3DS DDR4-SDRAM</strong>、<strong>LPDDR4 通道模式</strong>、<strong>Advanced ECC（ADVECC）</strong>、<strong>Fast Frequency Change（FFC）</strong>、DDR4/LPDDR4 地址交织优化推荐与 Appendix B 性能分析</td>
+</tr>
+<tr>
+<td><strong>2.60a</strong></td>
+<td>Dec 2015</td>
+<td>新增 Shared-AC <strong>可编程单通道模式（<code>UMCTL2_PROGCHN</code>）</strong> 与双通道 AXI/Exclusive 考量</td>
+</tr>
+<tr>
+<td><strong>2.61a</strong></td>
+<td>May 2016</td>
+<td>新增 <strong>DFI PHY Master Interface（Section 2.6.7 &amp; 2.17）</strong>、补充 Store FSM &amp; 读写换向流程图（<code>Figure 2-17 ~ 2-19</code>），并完善 LPDDR3/4 6Gb/12Gb 非法地址报错与 LPDDR4 HWFFC 说明</td>
+</tr>
+</tbody>
+</table>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>Author: </span><span class="post-copyright-info"><a href="https://9606960.xyz">John Doe</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>Link: </span><span class="post-copyright-info"><a href="https://9606960.xyz/2026/12/20/DWC_DDR_uMCTL2_2.61a_%E4%B8%AD%E6%96%87%E7%BF%BB%E8%AF%91/">https://9606960.xyz/2026/12/20/DWC_DDR_uMCTL2_2.61a_%E4%B8%AD%E6%96%87%E7%BF%BB%E8%AF%91/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>Copyright Notice: </span><span class="post-copyright-info">All articles on this blog are licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> unless otherwise stated.</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/DDR3/">DDR3</a><a class="post-meta__tags" href="/tags/DDR-Controller/">DDR Controller</a></div><div class="post-share"><div class="social-share" data-image="/img/butterfly-icon.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/12/20/RISC-V-%E6%BA%AF%E6%BA%90%EF%BC%9A%E4%BB%8E%E4%BC%AF%E5%85%8B%E5%88%A9%E5%89%8D%E5%9B%9B%E4%BB%A3%E5%88%B0%E5%BC%80%E6%94%BE%E6%A0%87%E5%87%86/" title="RISC‑V 溯源：从伯克利前四代到开放标准"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">Previous</div><div class="info-item-2">RISC‑V 溯源：从伯克利前四代到开放标准</div></div><div class="info-2"><div class="info-item-1">引言：一部做减法的历史 RISC‑V 的许多设计可以从早期处理器研究、软件需求和实现约束中找到背景，但不能把每个单元都归因于某一次具体工程失败。理解这些设计，需要区分历史动因、规范目标与具体实现取舍。 前四代 RISC 原型（RISC‑I、RISC‑II、SOAR、SPUR）是独立的研究项目，每一代都在解决前一代的具体局限。RISC‑V 2010 年诞生于伯克利，从设计之初就遵循开放、模块化的原则，后续发展为开放指令集标准。RISC‑V 与早期 Berkeley RISC 研究存在历史和理念上的联系，但不宜描述为前四代原型的直接迭代，也不能说它把前代补丁全部撤销。更准确地说，RISC‑V 以精简基础 ISA、模块化扩展和开放标准为目标，明确区分架构行为与微架构实现。 本文将按两条主线组织：前四代的代际演进（每一代解决了什么问题、留下了什么遗产），以及RISC‑V 各单元与机制的溯源（每一个单元对应前四代的哪个失败、为什么能解决）。 第一部分：伯克利前四代 RISC 原型 第一代：RISC‑I（1981）——证明精简可行，但跑不了操作系统 要解决的问题：1970 年代的普遍认知是，...</div></div></div></a><a class="pagination-related" href="/2026/12/20/DDR3_JESD79-3F_%E4%B8%AD%E6%96%87%E7%BF%BB%E8%AF%91/" title="DDR3 SDRAM 协议中文翻译"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">Next</div><div class="info-item-2">DDR3 SDRAM 协议中文翻译</div></div><div class="info-2"><div class="info-item-1">DDR3 SDRAM 协议详尽中文参考资料（基于 JEDEC JESD79-3F）  编制依据：JEDEC Standard No. JESD79-3F（DDR3 SDRAM Standard，July 2012，修订自 JESD79-3E）。 页码与图表索引约定：  本文所有“见手册……”标注均同时给出标准正文页码（Page X）与 PDF 文件页码（PDF P.Y），二者在正文第 1–198 页满足固定换算关系：PDF 页码 = 手册页码 + 14。 涉及波形图、封装球位图、状态机图、测试电路图等图形内容时，本文提炼其核心逻辑与关键时序公式，并在对应位置标注精确的章节号、图号与页码，方便随时对照原版手册查阅。    目录  第 1 章 概述、核心架构与状态机（Section 1, 3.1–3.2） 第 2 章 封装引脚分布与寻址规范（Section 2） 第 3 章 复位、上电初始化与模式寄存器（Section 3.3–3.4） 第 5 章 片内端接（ODT）与 ZQ 阻抗校准（Section 5） 第 6 章 电气特性、电平标准与信号完整性（Section 6–9, 11）...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>Related Articles</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/12/20/DDR3_JESD79-3F_%E4%B8%AD%E6%96%87%E7%BF%BB%E8%AF%91/" title="DDR3 SDRAM 协议中文翻译"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-20</div><div class="info-item-2">DDR3 SDRAM 协议中文翻译</div></div><div class="info-2"><div class="info-item-1">DDR3 SDRAM 协议详尽中文参考资料（基于 JEDEC JESD79-3F）  编制依据：JEDEC Standard No. JESD79-3F（DDR3 SDRAM Standard，July 2012，修订自 JESD79-3E）。 页码与图表索引约定：  本文所有“见手册……”标注均同时给出标准正文页码（Page X）与 PDF 文件页码（PDF P.Y），二者在正文第 1–198 页满足固定换算关系：PDF 页码 = 手册页码 + 14。 涉及波形图、封装球位图、状态机图、测试电路图等图形内容时，本文提炼其核心逻辑与关键时序公式，并在对应位置标注精确的章节号、图号与页码，方便随时对照原版手册查阅。    目录  第 1 章 概述、核心架构与状态机（Section 1, 3.1–3.2） 第 2 章 封装引脚分布与寻址规范（Section 2） 第 3 章 复位、上电初始化与模式寄存器（Section 3.3–3.4） 第 5 章 片内端接（ODT）与 ZQ 阻抗校准（Section 5） 第 6 章 电气特性、电平标准与信号完整性（Section 6–9, 11）...</div></div></div></a><a class="pagination-related" href="/2026/12/01/DDR%E6%8E%A7%E5%88%B6%E5%99%A8%E4%B8%8EPHY%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86/" title="DDR控制器与PHY基础知识"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-01</div><div class="info-item-2">DDR控制器与PHY基础知识</div></div><div class="info-2"><div class="info-item-1">00 全貌：控制器、PHY 与一次访问的旅程  后面三章分别讲器件、控制器和 PHY。但在钻进任何一层之前，先要有一张地图：一颗 DDR 子系统由谁拼成、边界划在哪、一次读请求怎么穿过这些边界。 读完本节，你应该能：画出从主设备到 DRAM 颗粒的完整路径；说清控制器和 PHY 各自&quot;不知道&quot;什么；并且知道 DFI 在这条路径上到底交换了哪几组信号。   1. 一次读请求要经过五站 sequenceDiagram     participant M as 主设备（CPU / GPU / DMA）     participant FE as 控制器前端     participant BE as 控制器后端     participant PHY as PHY（PUBL + 硬核）     participant D as DRAM 颗粒     M-&gt;&gt;FE: AXI AR：地址、ID、长度     FE-&gt;&gt;FE: 入队、端口仲裁、定读写方向     FE-&gt;&gt;BE: 事务（按固定粒度切分）     BE-&gt;&gt;...</div></div></div></a><a class="pagination-related" href="/2026/12/01/DDR%E6%8E%A7%E5%88%B6%E5%99%A8%E7%9A%84%E5%8F%AF%E9%A2%84%E6%B5%8B%E8%AE%BE%E8%AE%A1/" title="DDR 控制器的可预测设计：从内存模式到可组合前端"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-01</div><div class="info-item-2">DDR 控制器的可预测设计：从内存模式到可组合前端</div></div><div class="info-2"><div class="info-item-1"> 导读：这篇文章是从一整套&quot;可预测设计&quot;的方法里长出来的。它不打算把 DDR 当手册讲，而是围绕一个问题展开——怎样让&quot;最坏情况&quot;变成能在设计阶段算出来的数。主干是四章：器件事实（02）→ 内存模式（03）→ 仲裁器（04）→ 可组合前端与自动配置（05）；01 章交代问题与四条准则，06、07 两章交代这套方法的坐标、代价与在真实 IP 上的落点。   01 为什么实时系统需要&quot;可预测&quot;的内存控制器  一个视频解码器单独跑得好好的，一旦和多出来的三个应用挤在同一颗芯片上，就开始丢帧。问题往往不在 CPU，也不在总线，而在那颗被所有人生吞活剥的 SDRAM。 本文只盯一个问题：能不能把&quot;一个请求最坏要等多久&quot;变成设计阶段就算得出来的数。为此要回答三件事——SDRAM 为什么天然算不出来；&quot;可预测&quot;与&quot;高带宽&quot;为什么必然打架；以及一套以可预测为第一准则的控制器由哪几块拼成、每一块各牺牲了什么。   1. 从一个具体的故障说起 设想一颗面向机顶盒的 SoC，上面跑着...</div></div></div></a><a class="pagination-related" href="/2026/12/10/Synopsys-DesignWare-DDR-IP%E8%AE%B2%E8%A7%A3/" title="Synopsys DesignWare DDR IP讲解"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-10</div><div class="info-item-2">Synopsys DesignWare DDR IP讲解</div></div><div class="info-2"><div class="info-item-1">Synopsys DesignWare DDR IP讲解 在现代高性能 SoC（片上系统）设计中，DDR 存储子系统是决定系统峰值带宽、访存延迟与整体功耗的核心枢纽。Synopsys DesignWare Cores 提供了一套完整的存储接口与控制解决方案，由 增强型通用 DDR 存储控制器（uMCTL2，DWC_ddr_umctl2） 与 DDR SDRAM PHY 实用模块&quot;精简版&quot;（PUBL，DWC_DDR_PUBL） 协同底层混合信号 DDR PHY 硬核（如 DWC DDR2/3-Lite PHY、DDR multiPHY 等）共同组成。PUBL 作为软 IP，承载校准/延迟线维持电路、I/O 驱动阻抗与 ODT 的电压温度补偿、PHY 配置寄存器，以及高速环回控制器与 DFI 2.1 接口等可测性电路；而混合信号硬核则由应用专属的 SSTL I/O 库、一个地址/命令（AC）宏块，以及按通道宽度多次例化的字节宽数据（DATX8）宏块搭建而成[citation:7]。  本文对照三份一手资料校订：JEDEC《DDR3 SDRAM Standard J...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/butterfly-icon.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">John Doe</div><div class="author-info-description"></div><div class="site-data"><a href="/archives/"><div class="headline">Articles</div><div class="length-num">37</div></a><a href="/tags/"><div class="headline">Tags</div><div class="length-num">40</div></a><a href="/categories/"><div class="headline">Categories</div><div class="length-num">7</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>Announcement</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>Contents</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link"><span class="toc-number">1.</span> <span class="toc-text">Synopsys DesignWare uMCTL2 详尽中文参考资料（基于 Databook v2.61a）</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%AE%E5%BD%95"><span class="toc-number">1.1.</span> <span class="toc-text">目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC-1-%E7%AB%A0-%E4%BA%A7%E5%93%81%E6%A6%82%E8%BF%B0%E4%B8%8E%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84%EF%BC%88Chapter-1-P-35%E2%80%9350%EF%BC%89"><span class="toc-number">1.2.</span> <span class="toc-text">第 1 章 产品概述与系统架构（Chapter 1, P.35–50）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E4%BA%A7%E5%93%81%E5%AE%9A%E4%BD%8D%E4%B8%8E%E7%B3%BB%E7%BB%9F%E6%8B%93%E6%89%91%EF%BC%88Section-1-1%E2%80%931-2-1-P-35%E2%80%9342%EF%BC%89"><span class="toc-number">1.2.1.</span> <span class="toc-text">1.1 产品定位与系统拓扑（Section 1.1–1.2.1, P.35–42）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E6%97%B6%E9%92%9F%E5%9F%9F%E4%B8%8E%E9%A2%91%E7%8E%87%E6%AF%94%E6%9E%B6%E6%9E%84%EF%BC%88Section-1-2-2-P-42%EF%BC%89"><span class="toc-number">1.2.2.</span> <span class="toc-text">1.2 时钟域与频率比架构（Section 1.2.2, P.42）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-%E6%94%AF%E6%8C%81%E7%9A%84%E5%8D%8F%E8%AE%AE%E6%A0%87%E5%87%86%E4%B8%8E%E6%A0%B8%E5%BF%83%E7%89%B9%E6%80%A7%EF%BC%88Section-1-3%E2%80%931-4-P-43%E2%80%9350%EF%BC%89"><span class="toc-number">1.2.3.</span> <span class="toc-text">1.3 支持的协议标准与核心特性（Section 1.3–1.4, P.43–50）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-4-%E5%85%B3%E9%94%AE%E9%99%90%E5%88%B6%E4%B8%8E%E4%B8%8D%E6%94%AF%E6%8C%81%E7%89%B9%E6%80%A7%E6%B8%85%E5%8D%95%EF%BC%88Section-1-3-1-P-48%E2%80%9350%EF%BC%89"><span class="toc-number">1.2.4.</span> <span class="toc-text">1.4 关键限制与不支持特性清单（Section 1.3.1, P.48–50）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC-2-%E7%AB%A0-%E4%B8%BB%E6%9C%BA%E7%AB%AF%E3%80%81%E4%BB%B2%E8%A3%81%E4%B8%8E%E7%89%A9%E7%90%86%E5%B1%82%E6%8E%A5%E5%8F%A3%E6%9E%B6%E6%9E%84%EF%BC%88Sections-2-1%E2%80%932-7-P-51%E2%80%93109%EF%BC%89"><span class="toc-number">1.3.</span> <span class="toc-text">第 2 章 主机端、仲裁与物理层接口架构（Sections 2.1–2.7, P.51–109）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E6%9E%B6%E6%9E%84%E6%A8%A1%E5%9D%97%E5%88%92%E5%88%86%E6%80%BB%E8%A7%88%EF%BC%88Section-2-1-P-51%E2%80%9353%EF%BC%89"><span class="toc-number">1.3.1.</span> <span class="toc-text">2.1 架构模块划分总览（Section 2.1, P.51–53）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-AXI-%E7%AB%AF%E5%8F%A3%E6%8E%A5%E5%8F%A3%EF%BC%88XPI%EF%BC%8CSection-2-2-P-54%E2%80%9366%EF%BC%89"><span class="toc-number">1.3.2.</span> <span class="toc-text">2.2 AXI 端口接口（XPI，Section 2.2, P.54–66）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-3-AHB-%E7%AB%AF%E5%8F%A3%E6%8E%A5%E5%8F%A3%EF%BC%88A2X%EF%BC%8CSection-2-3-P-67%E2%80%9371%EF%BC%89"><span class="toc-number">1.3.3.</span> <span class="toc-text">2.3 AHB 端口接口（A2X，Section 2.3, P.67–71）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-4-%E7%AB%AF%E5%8F%A3%E4%BB%B2%E8%A3%81%E5%99%A8%EF%BC%88Port-Arbiter-PA%EF%BC%8CSection-2-4-P-72%E2%80%9379%EF%BC%89"><span class="toc-number">1.3.4.</span> <span class="toc-text">2.4 端口仲裁器（Port Arbiter, PA，Section 2.4, P.72–79）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-5-%E4%B8%BB%E6%9C%BA%E6%8E%A5%E5%8F%A3%EF%BC%88HIF%EF%BC%8CSection-2-5-P-80%E2%80%9396%EF%BC%89"><span class="toc-number">1.3.5.</span> <span class="toc-text">2.5 主机接口（HIF，Section 2.5, P.80–96）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-6-DFI-%E7%89%A9%E7%90%86%E5%B1%82%E6%8E%A5%E5%8F%A3%EF%BC%88Section-2-6-P-97%E2%80%93108%EF%BC%89"><span class="toc-number">1.3.6.</span> <span class="toc-text">2.6 DFI 物理层接口（Section 2.6, P.97–108）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-7-APB-%E9%85%8D%E7%BD%AE%E6%8E%A5%E5%8F%A3%E4%B8%8E%E5%AF%84%E5%AD%98%E5%99%A8%E5%8A%A8%E6%80%81%E5%88%86%E7%B1%BB%EF%BC%88Section-2-7-P-109%EF%BC%89"><span class="toc-number">1.3.7.</span> <span class="toc-text">2.7 APB 配置接口与寄存器动态分类（Section 2.7, P.109）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC-3-%E7%AB%A0-%E5%9C%B0%E5%9D%80%E6%98%A0%E5%B0%84%E3%80%81%E8%B0%83%E5%BA%A6%E5%BC%95%E6%93%8E%E3%80%81QoS%E3%80%81%E7%89%87%E4%B8%8A%E5%A5%87%E5%81%B6%E6%A0%A1%E9%AA%8C%E4%B8%8E%E6%97%81%E8%B7%AF%EF%BC%88Sections-2-8%E2%80%932-12-P-110%E2%80%93148%EF%BC%89"><span class="toc-number">1.4.</span> <span class="toc-text">第 3 章 地址映射、调度引擎、QoS、片上奇偶校验与旁路（Sections 2.8–2.12, P.110–148）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E5%9C%B0%E5%9D%80%E6%98%A0%E5%B0%84%E5%99%A8%EF%BC%88Address-Mapper%EF%BC%8CSection-2-8-P-110%E2%80%93125%EF%BC%89"><span class="toc-number">1.4.1.</span> <span class="toc-text">3.1 地址映射器（Address Mapper，Section 2.8, P.110–125）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E4%BA%8B%E5%8A%A1%E6%9C%8D%E5%8A%A1%E6%8E%A7%E5%88%B6%E4%B8%8E%E8%B0%83%E5%BA%A6%E5%BC%95%E6%93%8E%EF%BC%88Section-2-9-P-126%E2%80%93136%EF%BC%89"><span class="toc-number">1.4.2.</span> <span class="toc-text">3.2 事务服务控制与调度引擎（Section 2.9, P.126–136）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-3-%E6%9C%8D%E5%8A%A1%E8%B4%A8%E9%87%8F%E7%AE%A1%E7%90%86%EF%BC%88Quality-of-Service-QoS%EF%BC%8CSection-2-10-P-137%E2%80%93141%EF%BC%89"><span class="toc-number">1.4.3.</span> <span class="toc-text">3.3 服务质量管理（Quality of Service, QoS，Section 2.10, P.137–141）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-4-%E7%89%87%E4%B8%8A%E5%A5%87%E5%81%B6%E6%A0%A1%E9%AA%8C%EF%BC%88On-chip-Parity%EF%BC%8CSection-2-11-P-142%E2%80%93146%EF%BC%89"><span class="toc-number">1.4.4.</span> <span class="toc-text">3.4 片上奇偶校验（On-chip Parity，Section 2.11, P.142–146）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-5-%E6%97%81%E8%B7%AF%E6%93%8D%E4%BD%9C%EF%BC%88Bypass-Operation%EF%BC%8CSection-2-12-P-147%E2%80%93148%EF%BC%89"><span class="toc-number">1.4.5.</span> <span class="toc-text">3.5 旁路操作（Bypass Operation，Section 2.12, P.147–148）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC-4-%E7%AB%A0-SDRAM-%E5%8D%8F%E8%AE%AE%E6%8E%A7%E5%88%B6%E3%80%81%E5%88%9D%E5%A7%8B%E5%8C%96%E3%80%81%E6%97%B6%E5%BA%8F%E7%BA%A6%E6%9D%9F%E4%B8%8E%E4%BD%8E%E5%8A%9F%E8%80%97%E7%AE%A1%E7%90%86%EF%BC%88Sections-2-13%E2%80%932-23-P-149%E2%80%93242%EF%BC%89"><span class="toc-number">1.5.</span> <span class="toc-text">第 4 章 SDRAM 协议控制、初始化、时序约束与低功耗管理（Sections 2.13–2.23, P.149–242）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E7%AA%81%E5%8F%91%E6%A8%A1%E5%BC%8F%E4%B8%8E%E4%BD%8D%E5%AE%BD%E7%BC%A9%E6%94%BE%EF%BC%88Burst-Mode-Operation%EF%BC%8CSection-2-13-P-149%E2%80%93158%EF%BC%89"><span class="toc-number">1.5.1.</span> <span class="toc-text">4.1 突发模式与位宽缩放（Burst Mode Operation，Section 2.13, P.149–158）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-%E5%88%B7%E6%96%B0%E6%8E%A7%E5%88%B6%EF%BC%88Refresh-Controls%EF%BC%8CSection-2-14-P-159%E2%80%93163%EF%BC%89"><span class="toc-number">1.5.2.</span> <span class="toc-text">4.2 刷新控制（Refresh Controls，Section 2.14, P.159–163）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-3-ZQ-%E9%98%BB%E6%8A%97%E6%A0%A1%E5%87%86%EF%BC%88ZQ-Calibration%EF%BC%8CSection-2-15-P-164%E2%80%93168%EF%BC%89"><span class="toc-number">1.5.3.</span> <span class="toc-text">4.3 ZQ 阻抗校准（ZQ Calibration，Section 2.15, P.164–168）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-4-DFI-Update-%E4%B8%8E-PHY-Master-%E6%8E%A5%E5%8F%A3%EF%BC%88Sections-2-16%E2%80%932-17-P-169%E2%80%93174%EF%BC%89"><span class="toc-number">1.5.4.</span> <span class="toc-text">4.4 DFI Update 与 PHY Master 接口（Sections 2.16–2.17, P.169–174）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-5-SDRAM-%E5%88%9D%E5%A7%8B%E5%8C%96%E5%BA%8F%E5%88%97%E4%B8%8E-DIMM-%E6%94%AF%E6%8C%81%EF%BC%88Section-2-18-P-175%E2%80%93183%EF%BC%89"><span class="toc-number">1.5.5.</span> <span class="toc-text">4.5 SDRAM 初始化序列与 DIMM 支持（Section 2.18, P.175–183）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-6-%E5%8A%A8%E6%80%81-SDRAM-%E6%97%B6%E5%BA%8F%E7%BA%A6%E6%9D%9F%EF%BC%88Section-2-19-P-184%E2%80%93193%EF%BC%89"><span class="toc-number">1.5.6.</span> <span class="toc-text">4.6 动态 SDRAM 时序约束（Section 2.19, P.184–193）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-7-%E4%BD%8E%E5%8A%9F%E8%80%97%E7%89%B9%E6%80%A7%E3%80%81%E6%97%B6%E9%92%9F-%E7%94%B5%E6%BA%90%E5%85%B3%E6%96%AD%E4%B8%8E%E5%BF%AB%E9%80%9F%E5%88%87%E9%A2%91%EF%BC%88Section-2-20-P-194%E2%80%93231%EF%BC%89"><span class="toc-number">1.5.7.</span> <span class="toc-text">4.7 低功耗特性、时钟&#x2F;电源关断与快速切频（Section 2.20, P.194–231）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-8-%E6%A8%A1%E5%BC%8F%E5%AF%84%E5%AD%98%E5%99%A8%E8%AF%BB%E5%86%99%E3%80%81%E8%87%AA%E5%8A%A8%E6%B8%A9%E5%BA%A6%E9%99%8D%E9%A2%9D%E4%B8%8E-MPR%EF%BC%88Section-2-21-P-232%E2%80%93236%EF%BC%89"><span class="toc-number">1.5.8.</span> <span class="toc-text">4.8 模式寄存器读写、自动温度降额与 MPR（Section 2.21, P.232–236）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-9-ODT-%E6%8E%A7%E5%88%B6%E4%B8%8E-2T-%E5%91%BD%E4%BB%A4%E6%97%B6%E5%BA%8F%EF%BC%88Sections-2-22%E2%80%932-23-P-237%E2%80%93242%EF%BC%89"><span class="toc-number">1.5.9.</span> <span class="toc-text">4.9 ODT 控制与 2T 命令时序（Sections 2.22–2.23, P.237–242）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC-5-%E7%AB%A0-%E5%8F%AF%E9%9D%A0%E6%80%A7%EF%BC%88ECC-DBI%EF%BC%89%E4%B8%8E%E9%AB%98%E7%AB%AF%E5%8D%8F%E8%AE%AE%E6%89%A9%E5%B1%95%E7%89%B9%E6%80%A7%EF%BC%88Sections-2-24%E2%80%932-31-P-243%E2%80%93326%EF%BC%89"><span class="toc-number">1.6.</span> <span class="toc-text">第 5 章 可靠性（ECC &#x2F; DBI）与高端协议扩展特性（Sections 2.24–2.31, P.243–326）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-%E6%A0%87%E5%87%86-Sideband-SECDED-ECC%EF%BC%88Section-2-24-P-243%E2%80%93256%EF%BC%89"><span class="toc-number">1.6.1.</span> <span class="toc-text">5.1 标准 Sideband SECDED ECC（Section 2.24, P.243–256）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-%E6%95%B0%E6%8D%AE%E6%80%BB%E7%BA%BF%E5%8F%8D%E8%BD%AC%EF%BC%88DBI%EF%BC%8CSection-2-25-P-257%E2%80%93258%EF%BC%89"><span class="toc-number">1.6.2.</span> <span class="toc-text">5.2 数据总线反转（DBI，Section 2.25, P.257–258）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-3-DDR4-%E4%B8%93%E6%9C%89%E7%89%B9%E6%80%A7%EF%BC%9AGeardown%E3%80%81PDA%E3%80%81PBA%E3%80%81CRC-%E4%B8%8E-Retry%EF%BC%88Section-2-26-P-259%E2%80%93283%EF%BC%89"><span class="toc-number">1.6.3.</span> <span class="toc-text">5.3 DDR4 专有特性：Geardown、PDA、PBA、CRC 与 Retry（Section 2.26, P.259–283）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-%E5%8F%8C%E6%95%B0%E6%8D%AE%E9%80%9A%E9%81%93%E5%85%B1%E4%BA%AB%E5%9C%B0%E5%9D%80%E5%91%BD%E4%BB%A4%E6%80%BB%E7%BA%BF%EF%BC%88Shared-AC%EF%BC%8CSection-2-27-P-284%E2%80%93290%EF%BC%89"><span class="toc-number">1.6.4.</span> <span class="toc-text">5.4 双数据通道共享地址命令总线（Shared-AC，Section 2.27, P.284–290）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-5-DDR4-ST-MRAM-%E4%B8%8E%E5%BC%82%E6%9E%84-Rank-%E5%8F%8C%E5%9C%B0%E5%9D%80%E6%98%A0%E5%B0%84%E5%99%A8%EF%BC%88Section-2-28-P-291%E2%80%93300%EF%BC%89"><span class="toc-number">1.6.5.</span> <span class="toc-text">5.5 DDR4 ST-MRAM 与异构 Rank 双地址映射器（Section 2.28, P.291–300）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-6-3DS-DDR4-SDRAM-%E6%94%AF%E6%8C%81%EF%BC%88Section-2-29-P-301%E2%80%93306%EF%BC%89"><span class="toc-number">1.6.6.</span> <span class="toc-text">5.6 3DS DDR4-SDRAM 支持（Section 2.29, P.301–306）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-7-LPDDR4-%E9%80%9A%E9%81%93%E6%A8%A1%E5%BC%8F%E4%B8%8E%E5%88%9D%E5%A7%8B%E5%8C%96%E6%8F%A1%E6%89%8B%EF%BC%88Section-2-30-P-307%E2%80%93314%EF%BC%89"><span class="toc-number">1.6.7.</span> <span class="toc-text">5.7 LPDDR4 通道模式与初始化握手（Section 2.30, P.307–314）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-8-%E9%AB%98%E7%BA%A7%E7%BA%A0%E9%94%99%E7%A0%81%EF%BC%88Advanced-ECC-ADVECC%EF%BC%8CSection-2-31-P-315%E2%80%93326%EF%BC%89"><span class="toc-number">1.6.8.</span> <span class="toc-text">5.8 高级纠错码（Advanced ECC &#x2F; ADVECC，Section 2.31, P.315–326）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC-6-%E7%AB%A0-%E7%A1%AC%E4%BB%B6%E9%85%8D%E7%BD%AE%E5%8F%82%E6%95%B0%E6%80%BB%E8%A7%88%EF%BC%88Chapter-3-P-327%E2%80%93360%EF%BC%89"><span class="toc-number">1.7.</span> <span class="toc-text">第 6 章 硬件配置参数总览（Chapter 3, P.327–360）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-DDRC-%E6%A0%B8%E5%BF%83%E7%A1%AC%E4%BB%B6%E9%85%8D%E7%BD%AE%E5%8F%82%E6%95%B0%EF%BC%88Section-3-1-Table-3-1-P-328%E2%80%93341%EF%BC%89"><span class="toc-number">1.7.1.</span> <span class="toc-text">6.1 DDRC 核心硬件配置参数（Section 3.1, Table 3-1, P.328–341）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-%E5%A4%9A%E7%AB%AF%E5%8F%A3%E4%B8%8E%E6%80%BB%E7%BA%BF%E5%8F%82%E6%95%B0%EF%BC%88Sections-3-2%E2%80%933-6-Table-3-2-Table-3-6-P-342%E2%80%93360%EF%BC%89"><span class="toc-number">1.7.2.</span> <span class="toc-text">6.2 多端口与总线参数（Sections 3.2–3.6, Table 3-2 ~ Table 3-6, P.342–360）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC-7-%E7%AB%A0-%E5%A4%96%E9%83%A8%E4%BF%A1%E5%8F%B7%E6%8E%A5%E5%8F%A3%E6%80%BB%E8%A7%88%EF%BC%88Chapter-4-P-361%E2%80%93458%EF%BC%89"><span class="toc-number">1.8.</span> <span class="toc-text">第 7 章 外部信号接口总览（Chapter 4, P.361–458）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC-8-%E7%AB%A0-%E5%AF%84%E5%AD%98%E5%99%A8%E5%9C%B0%E5%9D%80%E6%98%A0%E5%B0%84%E4%B8%8E%E7%BC%96%E7%A8%8B%E8%A7%84%E8%8C%83%EF%BC%88Chapter-5-P-459%E2%80%931206%EF%BC%89"><span class="toc-number">1.9.</span> <span class="toc-text">第 8 章 寄存器地址映射与编程规范（Chapter 5, P.459–1206）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#8-1-%E8%AE%BF%E9%97%AE%E5%B1%9E%E6%80%A7%E3%80%81%E7%BC%96%E7%A8%8B%E5%88%86%E7%B1%BB%E4%B8%8E%E5%AE%9A%E6%97%B6%E8%AE%A1%E7%AE%97%E8%A7%84%E8%8C%83%EF%BC%88P-459%E2%80%93463%EF%BC%89"><span class="toc-number">1.9.1.</span> <span class="toc-text">8.1 访问属性、编程分类与定时计算规范（P.459–463）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-2-%E4%B8%83%E5%A4%A7%E5%AF%84%E5%AD%98%E5%99%A8%E5%9C%B0%E5%9D%80%E5%9D%97%E6%80%BB%E8%A7%88%EF%BC%88Table-5-4-P-463%EF%BC%89"><span class="toc-number">1.9.2.</span> <span class="toc-text">8.2 七大寄存器地址块总览（Table 5-4, P.463）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-3-UMCTL2-REGS-%E6%A0%B8%E5%BF%83%E5%AF%84%E5%AD%98%E5%99%A8%E9%80%9F%E6%9F%A5%E8%A1%A8%EF%BC%88Section-5-1-Table-5-5-P-464%E2%80%93816%EF%BC%89"><span class="toc-number">1.9.3.</span> <span class="toc-text">8.3 UMCTL2_REGS 核心寄存器速查表（Section 5.1, Table 5-5, P.464–816）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#8-4-UMCTL2-MP-%E4%B8%8E%E6%89%A9%E5%B1%95%E5%AF%84%E5%AD%98%E5%99%A8%E5%9D%97%E8%A6%81%E7%82%B9%EF%BC%88Sections-5-2%E2%80%935-7-P-817%E2%80%931206%EF%BC%89"><span class="toc-number">1.9.4.</span> <span class="toc-text">8.4 UMCTL2_MP 与扩展寄存器块要点（Sections 5.2–5.7, P.817–1206）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC-9-%E7%AB%A0-%E9%99%84%E5%BD%95%E6%91%98%E8%A6%81%E4%B8%8E%E7%89%88%E6%9C%AC%E6%BC%94%E8%BF%9B%EF%BC%88Appendices-A%E2%80%93C-Revision-History-P-17%E2%80%9321-1207%E2%80%931242%EF%BC%89"><span class="toc-number">1.10.</span> <span class="toc-text">第 9 章 附录摘要与版本演进（Appendices A–C &amp; Revision History, P.17–21, 1207–1242）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#9-1-Appendix-A%EF%BC%9A%E6%95%B0%E6%8D%AE%E9%80%9A%E9%81%93%E6%98%A0%E5%B0%84%E7%A4%BA%E4%BE%8B%E7%B4%A2%E5%BC%95%EF%BC%88P-1207%E2%80%931218%EF%BC%89"><span class="toc-number">1.10.1.</span> <span class="toc-text">9.1 Appendix A：数据通道映射示例索引（P.1207–1218）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-2-Appendix-B%EF%BC%9A%E6%80%A7%E8%83%BD%E3%80%81%E9%9D%A2%E7%A7%AF%E5%8A%9F%E8%80%97%E4%B8%8E%E7%A9%BA%E9%97%B2%E5%BB%B6%E8%BF%9F%E5%88%86%E6%9E%90%EF%BC%88P-1219%E2%80%931230%EF%BC%89"><span class="toc-number">1.10.2.</span> <span class="toc-text">9.2 Appendix B：性能、面积功耗与空闲延迟分析（P.1219–1230）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-3-Appendix-C%EF%BC%9A%E6%A0%B8%E5%BF%83%E5%86%85%E9%83%A8%E6%B4%BE%E7%94%9F%E5%8F%82%E6%95%B0%E9%80%9F%E6%9F%A5%EF%BC%88P-1231%E2%80%931242-Table-C-1%EF%BC%89"><span class="toc-number">1.10.3.</span> <span class="toc-text">9.3 Appendix C：核心内部派生参数速查（P.1231–1242, Table C-1）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-4-%E7%89%88%E6%9C%AC%E6%BC%94%E8%BF%9B%E6%91%98%E8%A6%81%EF%BC%88Revision-History-P-17%E2%80%9321%EF%BC%89"><span class="toc-number">1.10.4.</span> <span class="toc-text">9.4 版本演进摘要（Revision History, P.17–21）</span></a></li></ol></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>Recent Posts</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/20/RISC-V-%E6%BA%AF%E6%BA%90%EF%BC%9A%E4%BB%8E%E4%BC%AF%E5%85%8B%E5%88%A9%E5%89%8D%E5%9B%9B%E4%BB%A3%E5%88%B0%E5%BC%80%E6%94%BE%E6%A0%87%E5%87%86/" title="RISC‑V 溯源：从伯克利前四代到开放标准">RISC‑V 溯源：从伯克利前四代到开放标准</a><time datetime="2026-12-19T17:21:57.747Z" title="Created 2026-12-20 01:21:57">2026-12-20</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/20/DDR3_JESD79-3F_%E4%B8%AD%E6%96%87%E7%BF%BB%E8%AF%91/" title="DDR3 SDRAM 协议中文翻译">DDR3 SDRAM 协议中文翻译</a><time datetime="2026-12-19T16:02:06.000Z" title="Created 2026-12-20 00:02:06">2026-12-20</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/20/DWC_DDR_uMCTL2_2.61a_%E4%B8%AD%E6%96%87%E7%BF%BB%E8%AF%91/" title="Synopsys DesignWare uMCTL2 中文翻译">Synopsys DesignWare uMCTL2 中文翻译</a><time datetime="2026-12-19T16:02:06.000Z" title="Created 2026-12-20 00:02:06">2026-12-20</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/10/Synopsys-DesignWare-DDR-IP%E8%AE%B2%E8%A7%A3/" title="Synopsys DesignWare DDR IP讲解">Synopsys DesignWare DDR IP讲解</a><time datetime="2026-12-09T16:02:06.000Z" title="Created 2026-12-10 00:02:06">2026-12-10</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/01/DDR%E6%8E%A7%E5%88%B6%E5%99%A8%E4%B8%8EPHY%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86/" title="DDR控制器与PHY基础知识">DDR控制器与PHY基础知识</a><time datetime="2026-11-30T16:02:06.000Z" title="Created 2026-12-01 00:02:06">2026-12-01</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By John Doe</span><span class="framework-info"><span>Framework </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>Theme </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="Reading Mode"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="Toggle Between Light and Dark Mode"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="Toggle Between Single-column and Double-column"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="Settings"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="Table of Contents"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="Back to Top"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"><script>(async () => {
+  const showKatex = () => {
+    document.querySelectorAll('#article-container .katex').forEach(el => el.classList.add('katex-show'))
+  }
+
+  if (!window.katex_js_css) {
+    window.katex_js_css = true
+    try {
+      await btf.getCSS('https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css')
+      if (false) {
+        await btf.getScript('https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/copy-tex.min.js')
+      }
+    } catch (e) {
+      console.error('[katex] failed to load assets, showing formulas anyway:', e)
+    }
+  }
+
+  showKatex()
+  btf.addGlobalFn('encrypt', showKatex, 'katex')
+})()</script><script>(() => {
+  const parseViewBox = viewBox => {
+    if (!viewBox) return null
+    const parts = viewBox.trim().split(/[\s,]+/).map(n => Number(n))
+    if (parts.length !== 4 || parts.some(n => Number.isNaN(n))) return null
+    return parts
+  }
+
+  const getSvgViewBox = svg => {
+    const attr = parseViewBox(svg.getAttribute('viewBox'))
+    if (attr) return attr
+
+    // Fallback: use bbox to build a viewBox
+    try {
+      const bbox = svg.getBBox()
+      if (bbox && bbox.width && bbox.height) return [bbox.x, bbox.y, bbox.width, bbox.height]
+    } catch (e) {
+      // getBBox may fail on some edge cases; ignore
+    }
+
+    const w = Number(svg.getAttribute('width')) || 0
+    const h = Number(svg.getAttribute('height')) || 0
+    if (w > 0 && h > 0) return [0, 0, w, h]
+    return [0, 0, 100, 100]
+  }
+
+  const setSvgViewBox = (svg, vb) => {
+    svg.setAttribute('viewBox', `${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}`)
+  }
+
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+
+  const openSvgInNewTab = ({ source, initViewBox }) => {
+    const getClonedSvg = () => {
+      if (typeof source === 'string') {
+        const template = document.createElement('template')
+        template.innerHTML = source.trim()
+        const svg = template.content.querySelector('svg')
+        return svg ? svg.cloneNode(true) : null
+      }
+      if (source && typeof source.cloneNode === 'function') {
+        return source.cloneNode(true)
+      }
+      return null
+    }
+
+    const clone = getClonedSvg()
+    if (!clone) return
+    if (initViewBox && initViewBox.length === 4) {
+      clone.setAttribute('viewBox', initViewBox.join(' '))
+    }
+    if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    if (!clone.getAttribute('xmlns:xlink') && clone.innerHTML.includes('xlink:')) {
+      clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink')
+    }
+    // inject background to match current theme
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+    const bg = getComputedStyle(document.body).backgroundColor || (isDark ? '#1e1e1e' : '#ffffff')
+    if (!clone.style.background) clone.style.background = bg
+
+    const serializer = new XMLSerializer()
+    const svgSource = serializer.serializeToString(clone)
+    const htmlSource = `<!doctype html><html><head><meta charset="utf-8" />
+      <style>
+        html, body { width: 100%; height: 100%; margin: 0; display: flex; align-items: center; justify-content: center; background: ${bg}; }
+        svg { max-width: 100%; max-height: 100%; height: auto; width: auto; }
+      </style>
+      </head><body>${svgSource}<\/body><\/html>`
+    const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank', 'noopener')
+
+    setTimeout(() => URL.revokeObjectURL(url), 5000)
+  }
+
+  const attachMermaidViewerButton = wrap => {
+    let btn = wrap.querySelector('.mermaid-open-btn')
+    if (!btn) {
+      btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'mermaid-open-btn'
+      wrap.appendChild(btn)
+    }
+
+    btn.innerHTML = '<i class="fa fa-search fa-fw" aria-hidden="true"></i>'
+
+    if (!btn.__mermaidViewerBound) {
+      btn.addEventListener('click', e => {
+        e.preventDefault()
+        e.stopPropagation()
+        const svg = wrap.__mermaidOriginalSvg || wrap.querySelector('svg')
+        if (!svg) return
+        const initViewBox = wrap.__mermaidInitViewBox
+        openSvgInNewTab({ source: svg, initViewBox })
+      })
+      btn.__mermaidViewerBound = true
+    }
+  }
+
+  // Zoom around a point (px, py) in the SVG viewport (in viewBox coordinates)
+  const zoomAtPoint = (vb, factor, px, py) => {
+    const w = vb[2] * factor
+    const h = vb[3] * factor
+    const nx = px - (px - vb[0]) * factor
+    const ny = py - (py - vb[1]) * factor
+    return [nx, ny, w, h]
+  }
+
+  const initMermaidGestures = wrap => {
+    // Clean up previous event listeners and pending frames
+    if (wrap.__mermaidAbortController) {
+      wrap.__mermaidAbortController.abort()
+      if (wrap.__mermaidRafId) cancelAnimationFrame(wrap.__mermaidRafId)
+    }
+    const ac = new AbortController()
+    wrap.__mermaidAbortController = ac
+    const svg = wrap.querySelector('svg')
+    if (!svg) return
+
+    // Ensure viewBox exists so gestures always work
+    const initVb = getSvgViewBox(svg)
+    wrap.__mermaidInitViewBox = initVb
+    wrap.__mermaidCurViewBox = initVb.slice()
+    setSvgViewBox(svg, initVb)
+    // Disable default gestures to prevent scroll chaining and pinch-zoom penetration in Chrome
+    svg.style.touchAction = 'none'
+
+    // Cache BoundingClientRect, throttled on scroll to reduce reflow
+    let cachedRect = svg.getBoundingClientRect()
+    let rectDirty = false
+    const markRectDirty = () => { rectDirty = true }
+    window.addEventListener('resize', markRectDirty, { signal: ac.signal })
+    window.addEventListener('scroll', markRectDirty, { signal: ac.signal, capture: true })
+    const getRect = () => {
+      if (rectDirty) {
+        cachedRect = svg.getBoundingClientRect()
+        rectDirty = false
+      }
+      return cachedRect
+    }
+
+    // Precompute clamp bounds from initial viewBox
+    const minW = initVb[2] * 0.1
+    const maxW = initVb[2] * 10
+    const minH = initVb[3] * 0.1
+    const maxH = initVb[3] * 10
+    const clampVb = vb => {
+      const out = vb.slice()
+      out[2] = clamp(out[2], minW, maxW)
+      out[3] = clamp(out[3], minH, maxH)
+      return out
+    }
+
+    // Throttle DOM updates using requestAnimationFrame
+    let pendingVb = null
+    let rafId = null
+    const applyVb = () => {
+      if (pendingVb) {
+        wrap.__mermaidCurViewBox = pendingVb
+        setSvgViewBox(svg, pendingVb)
+        pendingVb = null
+      }
+      rafId = null
+      wrap.__mermaidRafId = null
+    }
+    const setCurVb = vb => {
+      pendingVb = clampVb(vb)
+      if (!rafId) {
+        rafId = requestAnimationFrame(applyVb)
+        wrap.__mermaidRafId = rafId
+      }
+    }
+
+    const state = {
+      pointers: new Map(),
+      startVb: null,
+      startDist: 0,
+      lastPointerX: 0,
+      lastPointerY: 0
+    }
+
+    const onPointerDown = e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      svg.setPointerCapture(e.pointerId)
+      const curVb = wrap.__mermaidCurViewBox
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (state.pointers.size === 1) {
+        state.startVb = curVb.slice()
+        state.lastPointerX = e.clientX
+        state.lastPointerY = e.clientY
+      } else if (state.pointers.size === 2) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        state.startDist = Math.hypot(dx, dy)
+        state.startVb = curVb.slice()
+      }
+    }
+
+    const onPointerMove = e => {
+      if (!state.pointers.has(e.pointerId)) return
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      if (state.pointers.size === 1 && state.startVb) {
+        const p = state.pointers.values().next().value
+        const dxClient = p.x - state.lastPointerX
+        const dyClient = p.y - state.lastPointerY
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+        const dx = dxClient * (curVb[2] / rect.width)
+        const dy = dyClient * (curVb[3] / rect.height)
+        setCurVb([curVb[0] - dx, curVb[1] - dy, curVb[2], curVb[3]])
+        return
+      }
+      if (state.pointers.size === 2 && state.startVb && state.startDist > 0) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        const dist = Math.hypot(dx, dy)
+        if (!dist) return
+        const factor = state.startDist / dist
+        const cx = (pts[0].x + pts[1].x) / 2
+        const cy = (pts[0].y + pts[1].y) / 2
+        const px = curVb[0] + (cx - rect.left) * (curVb[2] / rect.width)
+        const py = curVb[1] + (cy - rect.top) * (curVb[3] / rect.height)
+        setCurVb(zoomAtPoint(state.startVb, factor, px, py))
+      }
+    }
+
+    const onPointerUpOrCancel = e => {
+      // Release PointerCapture to avoid event capture anomalies
+      if (svg.hasPointerCapture && svg.hasPointerCapture(e.pointerId)) {
+        svg.releasePointerCapture(e.pointerId)
+      }
+      state.pointers.delete(e.pointerId)
+      if (state.pointers.size === 0) {
+        state.startVb = null
+        state.startDist = 0
+      } else if (state.pointers.size === 1) {
+        const p = state.pointers.values().next().value
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+      }
+    }
+
+    const onWheel = e => {
+      // Prevent event bubbling from triggering external scroll
+      e.preventDefault()
+      e.stopPropagation()
+      // Normalize deltaY across deltaMode (Chrome uses pixels, Safari uses lines)
+      let delta = e.deltaY
+      if (e.deltaMode === 1) delta *= 16
+      else if (e.deltaMode === 2) delta *= 400
+
+      // Continuous zoom factor: smoother than fixed 1.1/0.9 steps
+      const zoomFactor = Math.pow(1.001, delta)
+
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      const px = curVb[0] + (e.clientX - rect.left) * (curVb[2] / rect.width)
+      const py = curVb[1] + (e.clientY - rect.top) * (curVb[3] / rect.height)
+      setCurVb(zoomAtPoint(curVb, zoomFactor, px, py))
+    }
+
+    const onDblClick = () => {
+      const init = wrap.__mermaidInitViewBox
+      if (init) setCurVb(init)
+    }
+
+    svg.addEventListener('pointerdown', onPointerDown, { signal: ac.signal })
+    svg.addEventListener('pointermove', onPointerMove, { signal: ac.signal })
+    svg.addEventListener('pointerup', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('pointercancel', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('wheel', onWheel, { passive: false, signal: ac.signal })
+    svg.addEventListener('dblclick', onDblClick, { signal: ac.signal })
+  }
+
+  const runMermaid = ele => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+    ele.forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+      // Clean up event listeners and stale content before re-rendering
+      if (item.__mermaidAbortController) {
+        item.__mermaidAbortController.abort()
+      }
+      const oldSvg = item.querySelector('svg')
+      if (oldSvg) oldSvg.remove()
+      const oldError = item.querySelector('.mermaid-error')
+      if (oldError) oldError.remove()
+      let config = {}
+      try {
+        config = mermaidSrc.dataset.config ? JSON.parse(mermaidSrc.dataset.config) : {}
+      } catch (e) {
+        console.warn('[mermaid] failed to parse dataset.config:', e)
+      }
+      if (!config.theme) {
+        config.theme = theme
+      }
+      const mermaidThemeConfig = `%%{init: ${JSON.stringify(config)}}%%\n`
+      const mermaidID = `mermaid-${index}`
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderMermaid = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+        if (false) initMermaidGestures(item)
+        item.__mermaidOriginalSvg = svg
+        if (true) attachMermaidViewerButton(item)
+      }
+
+      const handleError = err => {
+        console.error(`[mermaid] render failed for block #${index}:`, err)
+        const errorEl = document.createElement('div')
+        errorEl.className = 'mermaid-error'
+        errorEl.textContent = `Mermaid render error: ${err.message || err}`
+        mermaidSrc.insertAdjacentElement('afterend', errorEl)
+      }
+
+      try {
+        const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+        // mermaid v9 and v10 compatibility
+        if (typeof renderFn === 'string') {
+          renderMermaid(renderFn)
+        } else {
+          renderFn.then(({ svg }) => renderMermaid(svg)).catch(handleError)
+        }
+      } catch (err) {
+        handleError(err)
+      }
+    })
+  }
+
+  const codeToMermaid = $article => {
+    const codeMermaidEle = $article.querySelectorAll('pre > code.mermaid')
+    if (codeMermaidEle.length === 0) return
+
+    codeMermaidEle.forEach(ele => {
+      const preEle = document.createElement('pre')
+      preEle.className = 'mermaid-src'
+      preEle.hidden = true
+      preEle.textContent = ele.textContent
+      const newEle = document.createElement('div')
+      newEle.className = 'mermaid-wrap'
+      newEle.appendChild(preEle)
+      ele.parentNode.replaceWith(newEle)
+    })
+  }
+
+  const loadMermaid = () => {
+    const $article = document.getElementById('article-container')
+    if (!$article) return
+
+    if (true) codeToMermaid($article)
+    const $mermaid = $article.querySelectorAll('.mermaid-wrap')
+    if ($mermaid.length === 0) return
+
+    const runMermaidFn = () => runMermaid($mermaid)
+    btf.addGlobalFn('themeChange', runMermaidFn, 'mermaid')
+    window.loadMermaid ? runMermaidFn() : btf.getScript('https://cdn.jsdelivr.net/npm/mermaid@12.4.0/dist/mermaid.min.js').then(runMermaidFn)
+  }
+
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid')
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">Search</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  Loading Database</span></div><div class="local-search-input"><input placeholder="Search for Posts" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.3"></script></div></div></body></html>

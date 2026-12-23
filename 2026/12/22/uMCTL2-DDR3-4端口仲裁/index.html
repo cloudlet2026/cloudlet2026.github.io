@@ -1,0 +1,1116 @@
+<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>uMCTL2 DDR3/4端口仲裁 | Hexo</title><meta name="author" content="John Doe"><meta name="copyright" content="John Doe"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="端口仲裁器（Port Arbiter，简称 PA）是 Synopsys uMCTL2 多端口架构（UMCTL2_INCL_ARB&#x3D;1）里的“交通总调度室”：它夹在最多 16 个前端 AXI&#x2F;AHB 端口接口（XPI）和后端 DDR 控制器核心（DDRC）的 HIF 接口之间，负责把多路并发的读写命令按延迟敏感度和优先级排好队，挑出最合适的一条送进 DDRC。 整套从 AXI 入口到 DFI 出口的">
+<meta property="og:type" content="article">
+<meta property="og:title" content="uMCTL2 DDR3&#x2F;4端口仲裁">
+<meta property="og:url" content="https://9606960.xyz/2026/12/22/uMCTL2-DDR3-4%E7%AB%AF%E5%8F%A3%E4%BB%B2%E8%A3%81/index.html">
+<meta property="og:site_name" content="Hexo">
+<meta property="og:description" content="端口仲裁器（Port Arbiter，简称 PA）是 Synopsys uMCTL2 多端口架构（UMCTL2_INCL_ARB&#x3D;1）里的“交通总调度室”：它夹在最多 16 个前端 AXI&#x2F;AHB 端口接口（XPI）和后端 DDR 控制器核心（DDRC）的 HIF 接口之间，负责把多路并发的读写命令按延迟敏感度和优先级排好队，挑出最合适的一条送进 DDRC。 整套从 AXI 入口到 DFI 出口的">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://9606960.xyz/img/butterfly-icon.png">
+<meta property="article:published_time" content="2026-12-22T14:59:04.000Z">
+<meta property="article:modified_time" content="2026-12-23T16:42:18.210Z">
+<meta property="article:author" content="John Doe">
+<meta property="article:tag" content="DDR">
+<meta property="article:tag" content="PA">
+<meta property="article:tag" content="uMCTL2">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://9606960.xyz/img/butterfly-icon.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "uMCTL2 DDR3/4端口仲裁",
+  "url": "https://9606960.xyz/2026/12/22/uMCTL2-DDR3-4%E7%AB%AF%E5%8F%A3%E4%BB%B2%E8%A3%81/",
+  "image": "https://9606960.xyz/img/butterfly-icon.png",
+  "datePublished": "2026-12-22T14:59:04.000Z",
+  "dateModified": "2026-12-23T16:42:18.210Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "John Doe",
+      "url": "https://9606960.xyz"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://9606960.xyz/2026/12/22/uMCTL2-DDR3-4%E7%AB%AF%E5%8F%A3%E4%BB%B2%E8%A3%81/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"No results found for: ${query}","hits_stats":"${hits} articles found"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: 'Copy Successful',
+    error: 'Copy Failed',
+    noSupport: 'Browser Not Supported'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: 'Just now',
+    min: 'minutes ago',
+    hour: 'hours ago',
+    day: 'days ago',
+    month: 'months ago'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: 'Load More',
+    errorText: 'Failed to load gallery'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'uMCTL2 DDR3/4端口仲裁',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaiscreen.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.1/400.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.1/700.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 8.1.2"></head><body><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hexo</span></a><a class="nav-page-title" href="/"><span class="site-name">uMCTL2 DDR3/4端口仲裁</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  Back to Home</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> Search</span></span></div></div></nav><div id="post-info"><h1 class="post-title">uMCTL2 DDR3/4端口仲裁</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">Created</span><time class="post-meta-date-created" datetime="2026-12-22T14:59:04.000Z" title="Created 2026-12-22 22:59:04">2026-12-22</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">Updated</span><time class="post-meta-date-updated" datetime="2026-12-23T16:42:18.210Z" title="Updated 2026-12-24 00:42:18">2026-12-24</time></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">Post Views:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>端口仲裁器（Port Arbiter，简称 PA）是 Synopsys uMCTL2 多端口架构（<code>UMCTL2_INCL_ARB=1</code>）里的“交通总调度室”：它夹在最多 16 个前端 AXI/AHB 端口接口（XPI）和后端 DDR 控制器核心（DDRC）的 HIF 接口之间，负责把多路并发的读写命令按延迟敏感度和优先级排好队，挑出最合适的一条送进 DDRC。</p>
+<p>整套从 AXI 入口到 DFI 出口的仲裁与调度链路，可以按数据流拆成<strong>底层流控与缓存（CAM / Credit / Stall）→ 入口 QoS 映射与 XPI 排队 → PA 读写方向决策 → PA 六层漏斗选端口 → 跨层催单机制 → DDRC 内部调度与 Bypass 加速</strong>六个环节。</p>
+<pre><code class="highlight mermaid">flowchart LR
+    AXI[&quot;AXI Master&lt;br/&gt;arqos / awqos (0~15)&quot;] --&gt; Mapper[&quot;QoS Mapper&lt;br/&gt;PCFGQOS0_n / PCFGWQOS0_n&quot;]
+    
+    subgraph XPI [&quot;XPI 端口接口&quot;]
+        Mapper --&gt;|&quot;Region 2 (HPR/VPR)&quot;| RedQ[&quot;Red RAQ (红队列)&lt;br/&gt;+ timeoutr 计时器&quot;]
+        Mapper --&gt;|&quot;Region 0/1 (LPR/VPR)&quot;| BlueQ[&quot;Blue RAQ (蓝队列)&lt;br/&gt;+ timeoutb 计时器&quot;]
+        Mapper --&gt;|&quot;Region 0/1 (NPW/VPW)&quot;| WAQ[&quot;WAQ (写队列)&lt;br/&gt;+ wqos timeout 计时器&quot;]
+        RedQ &lt;--&gt;|&quot;BAR / RAB&lt;br/&gt;同ID冲突互锁&quot;| BlueQ
+    end
+
+    subgraph PA_Block [&quot;Port Arbiter (PA)&quot;]
+        RedQ --&gt;|&quot;独立占1个PA口&quot;| PA[&quot;多级端口仲裁&lt;br/&gt;+ HoL阻塞提权&quot;]
+        BlueQ --&gt;|&quot;独立占1个PA口&quot;| PA
+        WAQ --&gt; PA
+    end
+
+    PA --&gt;|&quot;HIF 命令 + 剩余Timeout&lt;br/&gt;受 Credit / Stall 约束&quot;| InputH[&quot;DDRC Input Handler&lt;br/&gt;&amp; 同址冲突检测&quot;]
+    PA -.-&gt;|&quot;无Credit但有急单&lt;br/&gt;hif_go2critical_*&quot;| FSM
+
+    subgraph DDRC [&quot;DDRC 控制器核心&quot;]
+        InputH --&gt;|&quot;HPR 且满足条件&quot;| Bypass[&quot;Bypass Engine&lt;br/&gt;(2~3 拍直通)&quot;]
+        InputH --&gt;|&quot;HPR&quot;| HPR_CAM[&quot;Read CAM: HPR 区&quot;]
+        InputH --&gt;|&quot;LPR / VPR&quot;| LPR_CAM[&quot;Read CAM: LPR 区&quot;]
+        InputH --&gt;|&quot;NPW / VPW&quot;| WR_CAM[&quot;Write CAM&quot;]
+        
+        HPR_CAM --&gt; FSM[&quot;Transaction Store FSM&lt;br/&gt;(三套独立饥饿状态机)&quot;]
+        LPR_CAM --&gt;|&quot;Expired-VPR&lt;br/&gt;变身顶配HPR&quot;| FSM
+        WR_CAM --&gt;|&quot;Expired-VPW&lt;br/&gt;强制WR进Critical&quot;| FSM
+        FSM --&gt; Sched[&quot;读写翻转 &amp; 调度引擎&lt;br/&gt;(4~5 拍常规路径)&quot;]
+    end
+
+    Bypass --&gt; DFI[&quot;DFI 接口 → PHY → SDRAM&quot;]
+    Sched --&gt; DFI</code></pre>
+<p>PA 内部由多层仲裁阶段组成，自顶向下协同工作：</p>
+<ul>
+<li>
+<p>读写方向仲裁（当 <code>UMCTL2_DUAL_HIF=0</code> 时生效）</p>
+</li>
+<li>
+<p>锁定级特权：写独占访问锁（仅写）与同页连击锁（Page Match）</p>
+</li>
+<li>
+<p>基于端口老化超时、expired-VPR/expired-VPW 及 Urgent 信号的两级优先级仲裁（触发则抬升至最高级 Priority0）</p>
+</li>
+<li>
+<p>基于 DDRC 读优先级的读请求两级仲裁（HPR 优先于 LPR/VPR）</p>
+</li>
+<li>
+<p>基于内部端口老化的 32 级优先级仲裁，或基于外部 AXI QoS 的 16 级优先级仲裁（硬件参数二选一）</p>
+</li>
+<li>
+<p>轮询仲裁（Round-Robin），在所有阶段结束后打破同优先级平局</p>
+</li>
+</ul>
+<h2 id="一、底层硬前提：CAM、信用机制与-Stall-流控">一、底层硬前提：CAM、信用机制与 Stall 流控</h2>
+<p>在 PA 开始比拼优先级之前，必须先摸清下游 DDRC 的缓存结构、进场门槛以及端口名额限制。</p>
+<h3 id="1-CAM（内容可寻址存储器）">1. CAM（内容可寻址存储器）</h3>
+<p>在 uMCTL2 中，DDRC 内部使用标准单元综合出的逻辑全相联 CAM（Content Addressable Memory）来存放待调度命令，读 CAM 和写 CAM 的深度均为硬件可配置（2 的幂，最高各支持 64 条）。</p>
+<ul>
+<li>
+<p><strong>作为命令队列与分区管理</strong>：PA 仲裁通过的请求会按类型进入 Read CAM 或 Write CAM 排队。其中 Read CAM 由 <code>SCHED.lpr_num_entries</code> 静态划分为 LPR 区与 HPR 区（VPR 与 LPR 共用 LPR 区，无独立坑位）；Write CAM 由 NPW 和 VPW 全员共享，无需按优先级切分。按寄存器编码规则，通常有 <code>LPR 条目数 = lpr_num_entries + 1</code>，<code>HPR 条目数 = 读 CAM 总条目数 - (lpr_num_entries + 1)</code>。</p>
+</li>
+<li>
+<p><strong>支持乱序调度与冲突检查</strong>：CAM 的“内容寻址”能力允许控制器并行比对所有排队命令的地址信息。调度器借此优先挑出能命中已打开页（Page Hit）的命令，并实时检查新命令是否与队列中已有命令存在同址冲突（RAW/WAR），在保证正确性的前提下最大化乱序带宽。</p>
+</li>
+</ul>
+<h3 id="2-信用机制（Credit-Mechanism）——“有空位才发请求”">2. 信用机制（Credit Mechanism）——“有空位才发请求”</h3>
+<p>信用机制是 HIF 接口上的前置流控手段，用来确保 DDRC 内部 CAM 有足够空位才允许 PA 放行命令，防止缓冲区溢出。</p>
+<ul>
+<li>
+<p><strong>三类独立信用桶</strong>：分别追踪 <strong>HPR（高优读）</strong>、<strong>LPR（低优读，含 VPR）</strong> 和 <strong>WR（写，含 VPW）</strong>。VPR 没有独立 CAM 资源，共用 LPR 信用桶；VPW 同理，共用 WR 信用桶。</p>
+</li>
+<li>
+<p><strong>动态增减规则</strong>：复位释放后接口初始信用为 0；随后 DDRC 根据内部缓存空位，在 <code>core_ddrc_core_clk</code> 上升沿通过 <code>hif_hpr_credit</code>、<code>hif_lpr_credit</code>、<code>hif_wr_credit</code> 动态发放信用使对应计数器递增；接口每成功发出一笔命令，对应信用计数递减。</p>
+</li>
+<li>
+<p><strong>放行底线与 RMW 特殊扣减</strong>：只有当对应类型的信用计数大于 0 时，PA 才能授权该类请求；每发起一条 <strong>RMW（读-改-写）</strong>命令，会<strong>同时扣减 1 个 LPR Credit 和 1 个 WR Credit</strong>。</p>
+</li>
+</ul>
+<h3 id="3-独立挂起机制（Stall）及与-Credit-的区别">3. 独立挂起机制（Stall）及与 Credit 的区别</h3>
+<p>除了信用机制，HIF 还配有独立的 <code>hif_cmd_stall</code> 流控信号。两者的分工非常明确：</p>
+<ul>
+<li>
+<p><strong>Credit 机制</strong>：前置的、按命令类型精细划分的流控，管的是“<strong>有没有空位</strong>”。</p>
+</li>
+<li>
+<p><strong>Stall 机制</strong>：后端紧急刹车的流控，管的是“<strong>即便还有空位，但当前时刻绝对不能发</strong>”。</p>
+</li>
+</ul>
+<p>当 DDRC 拉高 <code>hif_cmd_stall</code> 时，PA 立刻停止发放任何授权，且该拍发出的命令会被 DDRC 忽略——上游必须保持命令有效等待下一拍，<strong>绝对不能在该拍扣减 Credit 计数器</strong>。<code>hif_cmd_stall</code> 由以下 5 种场景触发：</p>
+<ol>
+<li>
+<p>软件请求进入自刷新（确保进入前 DDRC 排空）；</p>
+</li>
+<li>
+<p>硬件低功耗接口请求进入自刷新成功；</p>
+</li>
+<li>
+<p>DDRC 内部发生地址冲突，需要反压上游暂停进新命令；</p>
+</li>
+<li>
+<p>Write CAM 已满且对应的写数据尚未到达（在 Dual HIF 模式下此条仅拉高 <code>hif_wcmd_stall</code>，其余 4 条同时拉高读写 Stall）；</p>
+</li>
+<li>
+<p>调试寄存器 <code>DBG1.dis_hif</code> 被置为 <code>1</code>。</p>
+</li>
+</ol>
+<h3 id="4-双读队列（Dual-RAQ）的名额陷阱">4. 双读队列（Dual RAQ）的名额陷阱</h3>
+<p>如果某个 AXI 端口启用了双读地址队列（<code>UMCTL2_XPI_USE2RAQ_n=1</code>，分为红/蓝队列），由于两个队列会独立向 PA 申请仲裁，<strong>这 1 个物理 XPI 端口会吃掉 2 个连续的 PA 端口名额</strong>。由于 PA 最多支持 16 个端口槽位，全开双队列时最多只能接 8 个物理 XPI 端口。</p>
+<h2 id="二、AXI-入口分流与-XPI-排队：AxQoS-映射、红蓝双队列与队头阻塞">二、AXI 入口分流与 XPI 排队：AxQoS 映射、红蓝双队列与队头阻塞</h2>
+<p>由于 SoC 中间互联总线（Interconnect）可能会动态改写主设备的优先级，uMCTL2 不把流量等级焊死在 AXI ID 上，而是在每笔交易进入 XPI 时，实时根据 4-bit 的 <code>arqos</code> / <code>awqos</code>（范围 0~15）做动态区间映射。</p>
+<h3 id="1-五种内部流量等级（Traffic-Classes）">1. 五种内部流量等级（Traffic Classes）</h3>
+<ul>
+<li>
+<p><strong>LPR（低优读）</strong>：尽力而为型流量（Best Effort），不独享资源，在 PA 和 DDRC 里都是低优先级，靠老化超时和饥饿状态机防饿死。</p>
+</li>
+<li>
+<p><strong>VPR（可变优先级读）</strong>：专为音视频等有最大延迟红线（Max Latency Bound）的实时业务设计（上限通常在几百拍级别）。未超时前和 LPR 平级、共用 DDRC 里的 LPR 资源；一旦倒计时归零（Expired-VPR），瞬间变身全控制器最高优先级。</p>
+</li>
+<li>
+<p><strong>HPR（高优读）</strong>：专为 CPU 这类对延迟敏感但非硬实时的业务设计，在 XPI（双队列时）和 DDRC 里都有专属预留坑位，常规状态下碾压 LPR。</p>
+</li>
+<li>
+<p><strong>NPW（普通写）</strong>：尽力而为型写流量，无专属资源，靠 PA 老化超时和 DDRC 饥饿计时防饿死。</p>
+</li>
+<li>
+<p><strong>VPW（可变优先级写）</strong>：写方向的实时流量，与 NPW 共用 DDRC 写资源，带倒计时，过期（Expired-VPW）后压制普通写并能抢占总线。</p>
+</li>
+</ul>
+<h3 id="2-AxQoS（0-15）动态区间映射">2. AxQoS（0~15）动态区间映射</h3>
+<p>寄存器通过配置<strong>区间上限阈值</strong>（可配值 0~14）把 0~15 切分成 2 段或 3 段，再用区域属性寄存器指定每一段归属的流量类别：</p>
+<table>
+<thead>
+<tr>
+<th><strong>方向与配置</strong></th>
+<th><strong>分割阈值寄存器</strong></th>
+<th><strong>区间划分规则</strong></th>
+<th><strong>区域归属与允许映射的流量类别</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>读（双读队列）</strong></td>
+<td><code>PCFGQOS0_n.rqos_map_level1</code><br><code>PCFGQOS0_n.rqos_map_level2</code></td>
+<td><code>0 ~ level1</code> → Region 0<br><code>level1+1 ~ level2</code> → Region 1<br><code>level2+1 ~ 15</code> → Region 2<br>（例：<code>level2=14</code> 时，仅 <code>arqos=15</code> 进 Region 2）</td>
+<td><strong>Region 0 &amp; 1 → 蓝队列（Blue RAQ）</strong>：只允许配 LPR、VPR 或两者混用<br><strong>Region 2 → 红队列（Red RAQ）</strong>：只允许配 HPR 或 VPR（只能二选一）</td>
+</tr>
+<tr>
+<td><strong>读（单读队列）</strong></td>
+<td>仅 <code>rqos_map_level1</code><br>（无 level2 和 region2）</td>
+<td><code>0 ~ level1</code> → Region 0<br><code>level1+1 ~ 15</code> → Region 1</td>
+<td>全部进蓝队列（Blue RAQ）：文档规定单队列下 Region 0 可配 HPR/VPR，Region 1 可配 VPR/LPR</td>
+</tr>
+<tr>
+<td><strong>写（固定单队列）</strong></td>
+<td><code>PCFGWQOS0_n.wqos_map_level</code></td>
+<td><code>0 ~ level</code> → Region 0<br><code>level+1 ~ 15</code> → Region 1</td>
+<td>全部进唯一 WAQ（写无红队列）：<code>wqos_map_region0/1</code> 可配 <code>0=NPW</code>、<code>1=VPW</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="3-红蓝双队列的硬件代价与同-ID-冲突（BAR-RAB）">3. 红蓝双队列的硬件代价与同 ID 冲突（BAR / RAB）</h3>
+<p>开启 <code>UMCTL2_XPI_USE2RAQ_n=1</code> 后，该 AXI 端口的读地址队列裂变为红、蓝两条独立 FIFO，避免高优流量被低优流量堵在队后。需要注意两个硬件限制和一个隐蔽雷区：</p>
+<ul>
+<li>
+<p><strong>硬件代价</strong>：除占用 2 个 PA 槽位外，开启双队列后，XPI 读地址通道<strong>输出侧的打拍寄存器（<code>UMCTL2_XPI_USE_RAR</code>）不可用</strong>，只能在输入侧打拍（<code>UMCTL2_XPI_USE_INPUT_RAR</code>）。</p>
+</li>
+<li>
+<p><strong>同 ID 冲突互锁（BAR / RAB）</strong>：因为 QoS 是动态的，同一 Master 可能用相同 <code>ARID</code> 先后落入不同队列，形成 <strong>BAR（Blue after Red）</strong> 或 <strong>RAB（Red after Blue）</strong>。为保证 AXI 同 ID 严格保序，XPI 会直接卡死（Stall）新交易入队，直到对面队列里的同 ID 交易离开。<strong>硬核避坑点在于：uMCTL2 绝不会给对面挡路的队列提权加速排空</strong>——哪怕外面被卡死的是 HPR，对面蓝队列里的 LPR 照样按原优先级慢悠悠排队。</p>
+</li>
+</ul>
+<h3 id="4-VPR-VPW-计时与队头阻塞（HoL-Blocking）破局">4. VPR/VPW 计时与队头阻塞（HoL Blocking）破局</h3>
+<p>VPR/VPW 的超时初值由 <code>PCFGQOS1_n.rqos_map_timeoutb/r</code>（蓝/红队列各自独立计时）和 <code>PCFGWQOS1_n.wqos_map_timeout</code> 配置，交易一进 XPI 就每拍减 1（配为 0 则进门瞬间过期）；未在 XPI 内过期的，会把剩余倒计数值随命令透传给 DDRC 继续倒数。</p>
+<p>当同一个 FIFO 混装多种流量，排在后面的 VPR/VPW 已经过期却被队头的普通包挡路时，XPI 与 PA 会联手启动<strong>队头阻塞破局机制</strong>：</p>
+<ul>
+<li>
+<p><strong>过期 VPR 被 LPR 挡路</strong>：整个端口立刻提拔为 PA 的 Priority0；若此时无 LPR Credit，PA 拉高 <code>hif_go2critical_lpr</code> 催后端清仓。</p>
+</li>
+<li>
+<p><strong>过期 VPR 被 HPR 挡路（仅单队列可能发生）</strong>：整个端口提拔为 Priority0；若无 HPR Credit，拉高 <code>hif_go2critical_hpr</code>。</p>
+</li>
+<li>
+<p><strong>过期 VPW 被 NPW 挡路</strong>：整个端口提拔为 Priority0；若无 WR Credit，拉高 <code>hif_go2critical_wr</code>。</p>
+</li>
+</ul>
+<blockquote>
+<p><strong>反例提醒</strong>：上述队头阻塞提权<strong>仅对已过期的 VPR/VPW 生效</strong>。在单读队列配置下，如果普通 HPR 被前面的 LPR 或未过期 VPR 挡路，端口<strong>不会</strong>被提权——这正是必须给 HPR 开红蓝双队列的根本原因。</p>
+</blockquote>
+<h2 id="三、PA-第一大关：读写方向仲裁（Read-Write-Arbitration）">三、PA 第一大关：读写方向仲裁（Read/Write Arbitration）</h2>
+<p>当硬件配置为单命令通道（<code>UMCTL2_DUAL_HIF=0</code>）时，HIF 同一拍只能进一条命令，PA 必须先决定这一拍“放读还是放写”。核心指导思想有两条：<strong>尽量“攒批”</strong>以减少 DDR 总线耗时的读写翻转开销，以及<strong>同等条件下读优先于写</strong>。</p>
+<table>
+<thead>
+<tr>
+<th><strong>当前状态</strong></th>
+<th><strong>按以下顺序判断（满足即触发）</strong></th>
+<th><strong>动作</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>正在执行读（Reads）</strong></td>
+<td>1. 存在有 Credit 的 <strong>Priority0 读端口</strong></td>
+<td><strong>继续读</strong></td>
+</tr>
+<tr>
+<td></td>
+<td>2. 否则，存在有 Credit 的 <strong>Priority0 写端口</strong></td>
+<td><strong>切去写</strong></td>
+</tr>
+<tr>
+<td></td>
+<td>3. 否则，<strong>读 Credit 耗尽</strong> 且有待处理、有 Credit 的写请求</td>
+<td><strong>切去写</strong></td>
+</tr>
+<tr>
+<td></td>
+<td>4. 以上都不满足</td>
+<td><strong>继续读</strong></td>
+</tr>
+<tr>
+<td><strong>正在执行写（Writes）</strong></td>
+<td>1. 存在有 Credit 的 <strong>Priority0 写端口</strong></td>
+<td><strong>继续写</strong></td>
+</tr>
+<tr>
+<td></td>
+<td>2. 否则，存在有 Credit 的 <strong>Priority0 读端口</strong></td>
+<td><strong>切去读</strong></td>
+</tr>
+<tr>
+<td></td>
+<td>3. 否则，存在有 Credit 的 <strong>HPR（高优读）端口</strong></td>
+<td><strong>切去读</strong></td>
+</tr>
+<tr>
+<td></td>
+<td>4. 否则，<strong>写 Credit 耗尽</strong> 且有待处理、有 Credit 的读请求</td>
+<td><strong>切去读</strong></td>
+</tr>
+<tr>
+<td></td>
+<td>5. 以上都不满足</td>
+<td><strong>继续写</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>不对称性要点</strong>：普通 HPR 读可以直接打断正在干活的普通写，强制切回读模式；但普通写绝不能打断普通读，必须等到读耗尽 Credit 或自己憋到超时（Priority0）才能切过去。</p>
+</blockquote>
+<p><strong>例外——双 HIF 模式（<code>UMCTL2_DUAL_HIF=1</code>）</strong>：当同时开启 <code>UMCTL2_INCL_ARB=1</code> 和 <code>MEMC_OPT_TIMING=1</code> 并启用 Dual HIF 时，HIF 会拆成独立的读命令通道（<code>hif_rcmd_*</code>）和写/RMW 命令通道（<code>hif_wcmd_*</code>）。此时 <strong>PA 不再执行读写方向仲裁</strong>，读写命令可以同一拍并发进入 DDRC（若同一拍读写撞了同一地址，DDRC 保证写/RMW 先执行）。</p>
+<h2 id="四、PA-第二大关：选定方向后的六层端口漏斗仲裁">四、PA 第二大关：选定方向后的六层端口漏斗仲裁</h2>
+<p>方向确定后，PA 按自顶向下的漏斗规则从所有候补端口中筛选出唯一胜出者。</p>
+<pre><code class="highlight mermaid">flowchart TD
+    Start[&quot;新端口请求进入 PA (已通过 Credit &amp; Stall 检查)&quot;] --&gt; Excl&#123;&quot;仅写通道：&lt;br/&gt;有 AXI 独占写锁?&quot;&#125;
+    Excl -- &quot;Yes&quot; --&gt; ExclLock[&quot;Round-Robin 选出并死锁该端口&lt;br/&gt;直至整笔独占写突发结束 (不可打断)&quot;]
+    Excl -- &quot;No / 读通道&quot; --&gt; PMBreak&#123;&quot;满足 Page Match 打断条件?&lt;br/&gt;(他口P0 / 异向P0 / 写遇HPR / 满4笔)&quot;&#125;
+    
+    PMBreak -- &quot;No&quot; --&gt; PM&#123;&quot;已使能且命中 Page Match?&quot;&#125;
+    PM -- &quot;Yes&quot; --&gt; PMLock[&quot;Round-Robin 选出并连庄锁定该端口&quot;]
+    PM -- &quot;No&quot; --&gt; P0
+    PMBreak -- &quot;Yes&quot; --&gt; P0
+
+    P0&#123;&quot;存在 Priority0 端口?&lt;br/&gt;(Aging超时 / VPRW过期 / Urgent)&quot;&#125;
+    P0 -- &quot;Yes&quot; --&gt; RR[&quot;Round-Robin 轮询决胜&quot;]
+    P0 -- &quot;No&quot; --&gt; HPR&#123;&quot;仅读通道：&lt;br/&gt;存在 HPR 读端口?&quot;&#125;
+
+    HPR -- &quot;Yes&quot; --&gt; RR
+    HPR -- &quot;No / 写通道&quot; --&gt; ExtMode&#123;&quot;UMCTL2_EXT_PORTPRIO == 1?&quot;&#125;
+
+    ExtMode -- &quot;Yes (外部QoS)&quot; --&gt; ExtPrio[&quot;4-bit AxQoS (16级)&lt;br/&gt;数值越大优先级越高&quot;]
+    ExtMode -- &quot;No (内部老化)&quot; --&gt; IntPrio[&quot;老化计数器高5位 [9:5] (32级)&lt;br/&gt;数值越小优先级越高&quot;]
+
+    ExtPrio --&gt; Gate[&quot;屏蔽所有非最高优先级的端口&quot;]
+    IntPrio --&gt; Gate
+    Gate --&gt; RR --&gt; Grant[&quot;授权该端口发送命令至 HIF&quot;]</code></pre>
+<h3 id="第-0-层：原子写霸占锁（Write-Exclusive-Access-Lock）——-仅写通道">第 0 层：原子写霸占锁（Write Exclusive Access Lock）—— 仅写通道</h3>
+<p>如果某笔 AXI 独占写（Exclusive Write）突发较长，被拆成多条 DDRC 命令，只要启用了独占访问监控（<code>UMCTL2_EXCL_ACCESS</code>），PA 会<strong>死死锁住该端口</strong>直到这笔独占写的所有子命令全部发完。</p>
+<ul>
+<li>
+<p><strong>绝对不可打断</strong>：纯粹为功能正确性保底，哪怕其他端口超时、VPR/VPW 过期或拉高 Urgent，都不能解除这把锁。</p>
+</li>
+<li>
+<p><strong>多口并发</strong>：若多个端口同时等待独占写锁，它们之间走 Round-Robin 轮询。</p>
+</li>
+</ul>
+<h3 id="第-1-层：同页连击锁（Page-Match）——-读写通用">第 1 层：同页连击锁（Page Match）—— 读写通用</h3>
+<p>当某端口刚获得授权后，若紧跟的下一条命令落在了 SDRAM 的<strong>同一 Bank Group、同一 Bank、同一 Row（同页）</strong>，XPI 会根据 <code>ADDRMAPx</code> 寄存器算好并打上 <code>pagematch=1</code> 标记。</p>
+<p>注意：<strong>Page Match 不决定“谁先赢”，只决定“赢了之后能不能连庄”</strong>。通过 <code>PCFGR_n.rd_port_pagematch_en</code> / <code>PCFGW_n.wr_port_pagematch_en</code> 使能后，PA 会锁定该端口连续发同页命令以减少行切换开销，直到触发以下任一<strong>解锁（打断）条件</strong>：</p>
+<ul>
+<li>
+<p><strong>读端口解锁条件（4 条）</strong>：① <strong>其他</strong>端口有待处理的 Priority0 读请求；② <strong>任意</strong>端口有待处理的 Priority0 写请求；③ 使能了 <code>PCCFG.pagematch_limit</code> 且已连续发满 <strong>4 笔</strong> DDRC 事务；④ 读 Credit 用完且写有 Credit。</p>
+</li>
+<li>
+<p><strong>写端口解锁条件（5 条）</strong>：除上述 4 条的对称条件外，额外多出一条——<strong>任意端口来了待处理的 HPR 读请求</strong>也会立刻踹开写端口的同页锁。</p>
+</li>
+</ul>
+<blockquote>
+<p><strong>DDR4 实操避坑</strong>：在 DDR4 场景下，手册明确建议<strong>关闭 Page Match</strong>（将所有 <code>rd_port_pagematch_en</code> 设为 <code>0</code>）。因为 DDR4 连续访问同一页/同一个 Bank Group 会触发较长的列间隔 <code>tCCD_L</code>，反而不如在不同 Bank Group 间交错切换享受短间隔 <code>tCCD_S</code> 高效。此外，DDR4 ST-MRAM 也不支持 Page Match。</p>
+</blockquote>
+<h3 id="第-2-层：急诊免死金牌（Priority0）——-两级超时仲裁">第 2 层：急诊免死金牌（Priority0）—— 两级超时仲裁</h3>
+<p>若未被上面两把锁拦截，PA 将所有候选端口分为 <strong>Priority0（急诊最高级）</strong> 和普通级两档。只要满足以下任意一条，端口即晋升 Priority0，直接跳过后续常规优先级比拼，送入最终 Round-Robin 决胜：</p>
+<ul>
+<li>
+<p><strong>端口老化超时（Port Aging Timeout）</strong>：每个端口的读、写通道各有一个独立的 10-bit <strong>递减倒计时器</strong>（若开启 Dual RAQ，红蓝队列各自独立计时，但共用同一初值寄存器），默认禁用，由 <code>PCFGR_n.rd_port_aging_en</code> / <code>PCFGW_n.wr_port_aging_en</code> 使能，初值由 <code>PCFGR_n.rd_port_priority</code> / <code>PCFGW_n.wr_port_priority</code> 配置。只有在<strong>端口有请求但未被授权</strong>的周期才每拍递减；归零即触发超时、晋升 Priority0，防止低优端口饿死；一旦获得授权，计数器立刻重载初始值。</p>
+</li>
+<li>
+<p><strong>VPR / VPW 实时期限到期（Expired-VPR / Expired-VPW）</strong>：命令在 XPI 排队期间延迟计时器（初值由 <code>PCFGQOS1_n</code> / <code>PCFGWQOS1_n</code> 配置）归零即晋升 Priority0；若被同队列前序普通包挡路，触发前述 HoL 连坐机制，直接将整个端口抬升至 Priority0。</p>
+</li>
+<li>
+<p><strong>外部紧急边带信号（Urgent Signaling）</strong>：主设备拉高 <code>arurgent</code>（双队列时为 <code>arurgentb</code> / <code>arurgentr</code>）或 <code>awurgent</code>，在 <code>rd_port_urgent_en</code> / <code>wr_port_urgent_en</code> 使能且该端口确实有请求排队时，<strong>瞬间变为 Priority0</strong> 并立即触发 PA 读写方向切换。即使关闭了 Aging，Urgent 依然生效；但系统必须严防主设备滥用，否则会导致总带宽骤降并饿死其他端口。</p>
+</li>
+</ul>
+<h3 id="第-3-层：流量类别特权（HPR-优先）——-仅读通道">第 3 层：流量类别特权（HPR 优先）—— 仅读通道</h3>
+<p>当全场没有 Priority0 端口时，读通道会按 DDRC 读优先级再分两档：<strong>HPR 端口</strong>严格优先于 <strong>LPR / 未过期 VPR 端口</strong>（未过期的 VPR 在 PA 眼里视同 LPR）。只要存在 HPR 读端口，直接将其送入 Round-Robin，LPR/VPR 端口留待后续轮次。注意：只要有端口配置了 HPR，就必须在 <code>SCHED.lpr_num_entries</code> 中给 HPR 预留 CAM 空间。</p>
+<p><strong>写通道没有这一层</strong>——未过期的 VPW 与普通写 NPW 初始优先级完全一致，直接进入下一层比拼。</p>
+<h3 id="第-4-层：常规端口命令优先级（Port-Command-Priority）">第 4 层：常规端口命令优先级（Port Command Priority）</h3>
+<p>若仍未分出胜负，则进入多级端口命令优先级筛选，屏蔽（Gate）掉所有非最高优先级的端口。该层支持两种硬件二选一模式，<strong>大小方向正好相反，切勿配反</strong>：</p>
+<ul>
+<li>
+<p><strong>外部 QoS 驱动模式（<code>UMCTL2_EXT_PORTPRIO=1</code>）</strong>：由 4-bit AXI <code>arqos</code> / <code>awqos</code> 动态决定每条命令的优先级，共 <strong>16 级</strong>，<strong>数值越大优先级越高</strong>（适合系统闭环 QoS 调控；此模式下仍可叠加端口老化防饿死）。</p>
+</li>
+<li>
+<p><strong>内部老化值驱动模式（<code>UMCTL2_EXT_PORTPRIO=0</code>）</strong>：直接截取 10-bit 老化计数器的<strong>高 5 位（<code>[9:5]</code>）</strong>作为动态优先级，共 <strong>32 级</strong>。由于计数器是向下倒数的，等得越久值越小，因此<strong>数值越小优先级越高</strong>；获授后自动重置初值。</p>
+</li>
+</ul>
+<h3 id="第-5-层：终极平局裁决（Round-Robin-轮询）">第 5 层：终极平局裁决（Round-Robin 轮询）</h3>
+<p>经过前面所有层级筛选后，若仍有多个端口优先级并列，由轮询仲裁打破平局以保证公平：</p>
+<ul>
+<li>
+<p><strong>指针规则</strong>：初始指向索引最小的端口；每授权给一个端口，指针即移动到其后的下一个活跃请求端口。</p>
+</li>
+<li>
+<p><strong>与 Page Match 的协同细节</strong>：当 Page Match 把 PA 锁死在某个端口连发时，Round-Robin 指针其实<strong>仍在继续往后推进</strong>（只是锁定期内后续端口暂不获授）；一旦同页锁解除，指针所指的后续端口就能在下一轮顺延获授，不会吃亏。</p>
+</li>
+</ul>
+<h2 id="五、进阶联动：PA-到-DDRC-的跨层催单机制（hif-go2critical-）">五、进阶联动：PA 到 DDRC 的跨层催单机制（<code>hif_go2critical_*</code>）</h2>
+<p>设想一种死局：某端口已经在 PA 晋升为 Priority0（过期 VPR/VPW 或拉高了 Urgent），但下游 DDRC 对应的 CAM 恰好塞满（Credit = 0），按流控铁律 PA 无法发命令。uMCTL2 通过 <strong><code>hif_go2critical_*</code></strong> 跨层催单信号打破僵局：</p>
+<ul>
+<li>
+<p><strong>VPR/VPW 过期催单</strong>：当 PA 存在待处理的 Expired-VPR（含 HoL 阻塞队列）且对应 LPR/HPR Credit 为 0 时，PA 主动向 DDRC 拉高 <code>hif_go2critical_lpr</code> 或 <code>hif_go2critical_hpr</code>；Expired-VPW 缺写 Credit 时拉高 <code>hif_go2critical_wr</code>（若过期 VPW 为 RMW 且缺双边 Credit，可同时拉高，DDRC 优先响应读）。DDRC 收到后立即将对应队列强行切入 <strong>Critical（危急）态</strong>，优先清仓腾出 Credit。</p>
+</li>
+<li>
+<p><strong>Urgent 信号穿透催单</strong>：当 <code>PCFG.go2critical_en</code>（对应多端口配置组 <code>PCCFG</code>）使能时，<code>arurgent*</code> / <code>awurgent</code> 除了提升 PA 优先级与切换 PA 方向外，还会同步拉高对应的 <code>hif_go2critical_wr</code> / <code>hif_go2critical_lpr</code> / <code>hif_go2critical_hpr</code>，穿透至 DDRC 强迫后端也跟着切方向救急。若不使能该位，Urgent 仅在 PA 内部生效，不强制触发 DDRC 内部方向切换；另外，若 DDRC 对应队列本身为空，会直接忽略这些催单信号。</p>
+</li>
+</ul>
+<h2 id="六、跨过-HIF-进-DDRC：CAM-调度、饥饿状态机与-Bypass-加速">六、跨过 HIF 进 DDRC：CAM 调度、饥饿状态机与 Bypass 加速</h2>
+<p>命令跨过 HIF 进入 DDRC 时，在多端口或开启 <code>UMCTL2_VPRW_EN=1</code> 的配置下，<code>hif_cmd_pri</code> 为 2-bit 编码：读方向 <code>2'b00</code>=LPR、<code>2'b01</code>=VPR、<code>2'b10</code>=HPR；写方向 <code>2'b00</code>=NPW、<code>2'b01</code>=VPW。</p>
+<h3 id="1-后端调度引擎的“变身”戏法">1. 后端调度引擎的“变身”戏法</h3>
+<p>虽然 Read CAM 接收 LPR/VPR/HPR、Write CAM 接收 NPW/VPW，但 <strong>DDRC 后端调度引擎实际只认 LPR、HPR 和 NPW 三类</strong>：</p>
+<ul>
+<li>
+<p><strong>读调度</strong>：VPR 进入 Read CAM 的 LPR 区后继续按剩余 Timeout 每拍递减。未归零前调度器把它当普通 <strong>LPR</strong> 对待；一旦归零变成 <code>Expired-VPR</code>，它立刻在调度器眼里“变身”为<strong>超级 HPR</strong>——不仅压制普通 HPR 和 LPR，还无视饥饿计时器，<strong>强行将 HPR 队列锁死在 Critical 状态</strong>，直到所有 Expired-VPR 清空。</p>
+</li>
+<li>
+<p><strong>写调度</strong>：VPW 未过期前当普通 <strong>NPW</strong> 对待；一旦归零变成 <code>Expired-VPW</code>，压制普通 NPW，并无视饥饿计时器，<strong>强行将 WR 队列锁死在 Critical 状态</strong>，直到所有 Expired-VPW 清空。</p>
+</li>
+</ul>
+<h3 id="2-三套独立的-Transaction-Store-饥饿状态机">2. 三套独立的 Transaction Store 饥饿状态机</h3>
+<p>DDRC 内部为 LPR、HPR、WR 三个事务存储区各自配备了一套独立的 <code>NORMAL</code> / <code>GO_TO_CRITICAL</code> / <code>CRITICAL</code> 状态机，由 <strong><code>PERFLPR1</code></strong>、<strong><code>PERFHPR1</code></strong>、<strong><code>PERFWR1</code></strong> 中的 <code>*_max_starve</code>（最大可忍耐未被服务的周期数）和 <code>*_xact_run_length</code>（进入危急态后单次连续服务的事务数）控制。</p>
+<blockquote>
+<p><strong>注意区分层级</strong>：<code>PERFLPR1</code> / <code>PERFHPR1</code> / <code>PERFWR1</code> 控制的是 <strong>DDRC 内部 CAM 队列</strong>的防饿死切换，并非 PA 层的端口老化计时器。</p>
+</blockquote>
+<ul>
+<li>
+<p><strong>进入 <code>CRITICAL</code> 的 4 条路径</strong>：① 队列非空且连续 <code>*_max_starve</code> 拍未被服务；② 发生同址冲突需紧急清仓；③ 队列内出现 <code>Expired-VPR</code>（拉高 HPR Store）或 <code>Expired-VPW</code>（拉高 WR Store）；④ PA 拉高 <code>hif_go2critical_*</code> 使状态机进入 <code>GO_TO_CRITICAL</code>，只要队列非空（或同时触发超时/过期）即转入 <code>CRITICAL</code>（若变非空前信号撤回则退回 <code>NORMAL</code>）。</p>
+</li>
+<li>
+<p><strong>退出 <code>CRITICAL</code> 回到 <code>NORMAL</code> 的条件</strong>：已连续服务满 <code>*_xact_run_length</code> 笔事务，或队列彻底清空——前提是不能还有待处理的 <code>Expired-VPR/VPW</code>（只要还有，就锁死在 <code>CRITICAL</code>）。</p>
+</li>
+</ul>
+<h3 id="3-DDRC-读写总线翻转（Read-Write-Turn-around）">3. DDRC 读写总线翻转（Read/Write Turn-around）</h3>
+<p>DDRC 复位后默认起步在读模式，按“先保实时过期，再保危急/冲突，空闲看偏好”的顺位决定是否翻转总线方向：</p>
+<table>
+<thead>
+<tr>
+<th><strong>当前模式</strong></th>
+<th><strong>触发翻转到对面模式的条件（满足任意一条即切）</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>读 → 写</strong></td>
+<td>1. 有 <code>Expired-VPW</code> <strong>且没有</strong> <code>Expired-VPR</code>（两者并存时，<strong>过期读绝对压制过期写</strong>）<br>2. 有待写交易，且（发生写冲突 <strong>或</strong> WR 进 Critical），同时读侧无读冲突且 HPR/LPR 均不在 Critical<br>3. 当前无待读交易，且（<code>SCHED.prefer_write == 1</code> <strong>或</strong> 有待写交易且空闲计时器 <code>SCHED.rdwr_idle_gap</code> 到期）</td>
+</tr>
+<tr>
+<td><strong>写 → 读</strong></td>
+<td>1. 有 <code>Expired-VPR</code>（<strong>最高特权，无条件立刻切读</strong>）<br>2. 有待读交易，且（<code>hif_go2critical_hpr</code> <strong>或</strong> <code>hif_go2critical_lpr</code> 为高），同时无写冲突<br>3. 有待读交易，且（发生读冲突 <strong>或</strong> HPR/LPR 进 Critical），同时无写冲突且 WR 不在 Critical<br>4. 当前无待写交易，且（<code>SCHED.prefer_write == 0</code> <strong>或</strong> 有待读交易且 <code>SCHED.rdwr_idle_gap</code> 到期）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>调优经验</strong>：常规系统推荐将 <code>SCHED.prefer_write</code> 设为 <code>0</code>（空闲时偏读），同时把 <code>SCHED.rdwr_idle_gap</code> 设小（如 <code>0</code>、<code>1</code> 或 <code>2</code>）。这样读一闲下来就能立刻把积压写倒进颗粒，不浪费带宽；代价只是万一刚切去写就立刻来了新读，会多吃一次总线翻转延迟。</p>
+</blockquote>
+<h3 id="4-读模式下的内斗：HPR-vs-LPR">4. 读模式下的内斗：HPR vs LPR</h3>
+<p>正常情况下 HPR 优先于 LPR；若 LPR 饿进 Critical 而 HPR 处于 Normal，则 LPR 反超 HPR 防饿死。但存在 <strong>3 条一票否决特例</strong>：</p>
+<ol>
+<li>
+<p>DDRC 内只要存在任何 <code>Expired-VPR</code>，哪怕 LPR 处于 Critical，也必须 <strong>HPR 队列优先</strong>；</p>
+</li>
+<li>
+<p>只要 <code>hif_go2critical_hpr == 1</code>，哪怕 LPR 处于 Critical，也是 <strong>HPR 队列优先</strong>；</p>
+</li>
+<li>
+<p>只要 <code>hif_go2critical_lpr == 1</code> 且 <code>hif_go2critical_hpr == 0</code>，哪怕 HPR 处于 Critical，也是 <strong>LPR 队列优先</strong>。</p>
+</li>
+</ol>
+<h3 id="5-乱序底线：同址冲突（Address-Collision）与写合并（Write-Combine）">5. 乱序底线：同址冲突（Address Collision）与写合并（Write Combine）</h3>
+<p>判定“同一地址”时，DDRC 会忽略最低列地址位（BL4 忽略 <code>HIF[1:0]</code>；BL8 忽略 <code>HIF[2+addrmap_col_b2]</code> 与 <code>HIF[1:0]</code>；BL16 再多忽略 <code>HIF[3+addrmap_col_b3]</code>）。六种碰撞的处置规则如下：</p>
+<ul>
+<li>
+<p><strong>读撞读</strong>：无影响，照常乱序执行。</p>
+</li>
+<li>
+<p><strong>写撞写</strong>：若使能<strong>写合并（Write Combine）</strong>，直接用新写数据覆盖 CAM 里的旧写，多笔合为一笔（例如 <code>A-B-B-B-C</code> 合并为 <code>A-B-C</code>）；若禁用写合并，则走下方 RAW/WAR 的阻塞清仓流程。</p>
+</li>
+<li>
+<p><strong>读撞写（RAW）或写撞读（WAR）</strong>：① 新命令暂存临时缓冲；② 拉高 <code>hif_cmd_stall</code> 反压上游；③ 触发冲突态，优先清仓被撞的旧队列直至旧命令完成；④ 放行新命令并撤销 Stall。</p>
+</li>
+<li>
+<p><strong>读撞 RMW（同时撞读写）</strong>：先清读冲突，再按上述流程清写冲突。</p>
+</li>
+<li>
+<p><strong>写撞 RMW</strong>：开写合并则并入 RMW 的写部分；不开则暂存等待 RMW 完成。</p>
+</li>
+<li>
+<p><strong>新 RMW 撞旧写</strong>：新 RMW 暂存，等待旧写完成。</p>
+</li>
+</ul>
+<h3 id="6-HPR-终极外挂：Bypass-旁路加速通道">6. HPR 终极外挂：Bypass 旁路加速通道</h3>
+<p>走常规 CAM 排队调度时，空载穿透 DDRC 需 <strong>4~5 个时钟周期</strong>（取决于是否开 ECC）。若硬件勾选了 Bypass 引擎且软件将 <code>DBG0.disable_act_bypass</code> 和 <code>DBG0.disable_rd_bypass</code> 均设为 <code>0</code>，HPR 可直通 PHY 接口，将空载延迟压至 <strong>2~3 个时钟周期</strong>：</p>
+<ul>
+<li>
+<p><strong>Activate Bypass（激活旁路）</strong>：HPR 命中已关闭的页，其 <code>ACT</code> 命令直接走 Bypass 发出，同时该读命令照常入 Read CAM，后续列读由 CAM 调度。</p>
+</li>
+<li>
+<p><strong>Read Bypass（读旁路）</strong>：HPR 命中已打开的页，直接走 Bypass 将读命令甩给 PHY 接口。</p>
+</li>
+</ul>
+<p>遇到以下 <strong>4 种情况之一</strong>时，Bypass 通道临时关闭，HPR 退回 CAM 正常排队：</p>
+<ol>
+<li>
+<p>控制器当前处于写模式（Write Mode）；</p>
+</li>
+<li>
+<p>正在执行关键维护命令（Refresh、ZQ 校准、MRW/MRR、关键预充电）；</p>
+</li>
+<li>
+<p>正在处理同址冲突；</p>
+</li>
+<li>
+<p>正在执行 DFI Control Update 请求。</p>
+</li>
+</ol>
+<h2 id="七、全链路硬件参数与寄存器速查表">七、全链路硬件参数与寄存器速查表</h2>
+<table>
+<thead>
+<tr>
+<th><strong>阶段 / 模块</strong></th>
+<th><strong>硬件参数（综合时定死）</strong></th>
+<th><strong>软件配置寄存器 / 信号</strong></th>
+<th><strong>实操避坑点</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>启用 PA / 双 HIF</strong></td>
+<td><code>UMCTL2_INCL_ARB</code><br><code>UMCTL2_DUAL_HIF</code></td>
+<td>—</td>
+<td>Dual HIF 必须搭配 <code>MEMC_OPT_TIMING=1</code>，开启后 PA 无读写仲裁，RMW 走写通道</td>
+</tr>
+<tr>
+<td><strong>QoS 映射 &amp; 双队列</strong></td>
+<td><code>UMCTL2_XPI_USE2RAQ_n</code><br><code>UMCTL2_VPRW_EN</code></td>
+<td><code>PCFGQOS0_n</code> / <code>PCFGWQOS0_n</code><br><code>PCFGQOS1_n</code> / <code>PCFGWQOS1_n</code></td>
+<td>阈值配区间<strong>上限</strong>（0~14）；双队列占 2 个 PA 槽位且禁用输出侧 <code>USE_RAR</code>；同 ID 跨红蓝队列互锁<strong>不提权</strong>；单队列 HPR 被 LPR 堵路<strong>不提权</strong>；timeout=0 进门即过期</td>
+</tr>
+<tr>
+<td><strong>Aging 超时与内优</strong></td>
+<td><code>UMCTL2_EXT_PORTPRIO=0</code></td>
+<td><code>PCFGR_n.rd_port_aging_en</code><br><code>PCFGR_n.rd_port_priority[9:0]</code><br>（写对应 <code>PCFGW_n</code>）</td>
+<td>仅在排队未获授时倒数；内部 32 级优先级看高 5 位 <code>[9:5]</code>，<strong>越小越优先</strong></td>
+</tr>
+<tr>
+<td><strong>外部 QoS 优先级</strong></td>
+<td><code>UMCTL2_EXT_PORTPRIO=1</code></td>
+<td>AXI <code>arqos</code> / <code>awqos</code>（4-bit）</td>
+<td>16 级优先级，<strong>越大越优先</strong>（与内部模式方向相反），仍可叠加 Aging 防饿死</td>
+</tr>
+<tr>
+<td><strong>Urgent 紧急通道</strong></td>
+<td>—</td>
+<td><code>arurgent*</code> / <code>awurgent</code><br><code>PCFGR/W_n.*_port_urgent_en</code><br><code>PCFG.go2critical_en</code></td>
+<td>不依赖 Aging 使能；未开 <code>go2critical_en</code> 则仅影响 PA 不强切 DDRC；严防主设备滥用</td>
+</tr>
+<tr>
+<td><strong>同页锁定</strong></td>
+<td>—</td>
+<td><code>PCFGR/W_n.*_port_pagematch_en</code><br><code>PCCFG.pagematch_limit</code></td>
+<td>连续上限为 4 笔；<strong>DDR4 强烈建议关闭</strong>（防 <code>tCCD_L</code> 惩罚）；MRAM 不支持</td>
+</tr>
+<tr>
+<td><strong>独占写锁</strong></td>
+<td><code>UMCTL2_EXCL_ACCESS</code></td>
+<td>AXI <code>awlock</code></td>
+<td>锁死直至整笔独占写突发结束，任何条件都无法打断</td>
+</tr>
+<tr>
+<td><strong>CAM 分区与防饿死</strong></td>
+<td><code>MEMC_NO_OF_ENTRY</code></td>
+<td><code>SCHED.lpr_num_entries</code><br><code>PERFLPR1</code> / <code>PERFHPR1</code> / <code>PERFWR1</code><br><code>SCHED.prefer_write</code> / <code>rdwr_idle_gap</code></td>
+<td>用 HPR 必调 <code>lpr_num_entries</code> 留坑；VPR/VPW 不占独立坑位；<code>prefer_write=0</code> + 小 <code>rdwr_idle_gap</code>（0~2）是常见甜点配置；过期 VPR 永远压制过期 VPW</td>
+</tr>
+<tr>
+<td><strong>Bypass 旁路加速</strong></td>
+<td>Enable Bypass 选项</td>
+<td><code>DBG0.disable_act_bypass</code><br><code>DBG0.disable_rd_bypass</code></td>
+<td>仅对 HPR 生效，写模式 / 刷新 / 冲突 / DFI 更新期间自动失效退回 CAM</td>
+</tr>
+</tbody>
+</table>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>Author: </span><span class="post-copyright-info"><a href="https://9606960.xyz">John Doe</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>Link: </span><span class="post-copyright-info"><a href="https://9606960.xyz/2026/12/22/uMCTL2-DDR3-4%E7%AB%AF%E5%8F%A3%E4%BB%B2%E8%A3%81/">https://9606960.xyz/2026/12/22/uMCTL2-DDR3-4%E7%AB%AF%E5%8F%A3%E4%BB%B2%E8%A3%81/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>Copyright Notice: </span><span class="post-copyright-info">All articles on this blog are licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> unless otherwise stated.</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/DDR/">DDR</a><a class="post-meta__tags" href="/tags/uMCTL2/">uMCTL2</a><a class="post-meta__tags" href="/tags/PA/">PA</a></div><div class="post-share"><div class="social-share" data-image="/img/butterfly-icon.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related  no-desc" href="/2026/12/24/uMCTL2-DDR3-4%E5%9C%B0%E5%9D%80%E6%98%A0%E5%B0%84/" title="uMCTL2 DDR3/4地址映射"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">Previous</div><div class="info-item-2">uMCTL2 DDR3/4地址映射</div></div></div></a><a class="pagination-related" href="/2026/12/21/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E4%B8%AD%E7%9A%84%E5%AD%98%E5%82%A8%E5%99%A8/" title="计算机组成中的存储器"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">Next</div><div class="info-item-2">计算机组成中的存储器</div></div><div class="info-2"><div class="info-item-1">主要介绍计算机组成中的存储器相关内容</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>Related Articles</span></div><div class="relatedPosts-list"><a class="pagination-related no-desc" href="/2026/12/24/uMCTL2-DDR3-4%E5%9C%B0%E5%9D%80%E6%98%A0%E5%B0%84/" title="uMCTL2 DDR3&#x2F;4地址映射"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-24</div><div class="info-item-2">uMCTL2 DDR3&#x2F;4地址映射</div></div></div></a><a class="pagination-related" href="/2026/12/01/DDR%E6%8E%A7%E5%88%B6%E5%99%A8%E7%9A%84%E5%8F%AF%E9%A2%84%E6%B5%8B%E8%AE%BE%E8%AE%A1/" title="DDR 控制器的可预测设计：从内存模式到可组合前端"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-01</div><div class="info-item-2">DDR 控制器的可预测设计：从内存模式到可组合前端</div></div><div class="info-2"><div class="info-item-1">深入讲解实时系统下 DDR 控制器的可预测设计方法，从 SDRAM 器件约束出发，系统剖析内存模式、仲裁器与可组合前端的最坏延迟分析与自动配置。</div></div></div></a><a class="pagination-related" href="/2026/12/01/DDR%E6%8E%A7%E5%88%B6%E5%99%A8%E4%B8%8EPHY%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86/" title="DDR控制器与PHY基础知识"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-01</div><div class="info-item-2">DDR控制器与PHY基础知识</div></div><div class="info-2"><div class="info-item-1">系统讲解 DDR 存储子系统基础知识，梳理主设备、控制器前后端、DFI 接口、PHY 与 SDRAM 器件的四层分工、内部结构及核心命令时序。</div></div></div></a><a class="pagination-related" href="/2026/12/10/Synopsys-DesignWare-DDR-IP%E8%AE%B2%E8%A7%A3/" title="Synopsys DesignWare DDR IP讲解"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-10</div><div class="info-item-2">Synopsys DesignWare DDR IP讲解</div></div><div class="info-2"><div class="info-item-1">系统讲解 Synopsys DesignWare DDR IP（uMCTL2 控制器与 PUBL/PHY）子系统架构，覆盖四层分工、SDRAM 带宽效率因子、DDR 演进与 DFI 2.1 接口时序。</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/butterfly-icon.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">John Doe</div><div class="author-info-description"></div><div class="site-data"><a href="/archives/"><div class="headline">Articles</div><div class="length-num">40</div></a><a href="/tags/"><div class="headline">Tags</div><div class="length-num">44</div></a><a href="/categories/"><div class="headline">Categories</div><div class="length-num">7</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>Announcement</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>Contents</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E5%BA%95%E5%B1%82%E7%A1%AC%E5%89%8D%E6%8F%90%EF%BC%9ACAM%E3%80%81%E4%BF%A1%E7%94%A8%E6%9C%BA%E5%88%B6%E4%B8%8E-Stall-%E6%B5%81%E6%8E%A7"><span class="toc-number">1.</span> <span class="toc-text">一、底层硬前提：CAM、信用机制与 Stall 流控</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-CAM%EF%BC%88%E5%86%85%E5%AE%B9%E5%8F%AF%E5%AF%BB%E5%9D%80%E5%AD%98%E5%82%A8%E5%99%A8%EF%BC%89"><span class="toc-number">1.1.</span> <span class="toc-text">1. CAM（内容可寻址存储器）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E4%BF%A1%E7%94%A8%E6%9C%BA%E5%88%B6%EF%BC%88Credit-Mechanism%EF%BC%89%E2%80%94%E2%80%94%E2%80%9C%E6%9C%89%E7%A9%BA%E4%BD%8D%E6%89%8D%E5%8F%91%E8%AF%B7%E6%B1%82%E2%80%9D"><span class="toc-number">1.2.</span> <span class="toc-text">2. 信用机制（Credit Mechanism）——“有空位才发请求”</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E7%8B%AC%E7%AB%8B%E6%8C%82%E8%B5%B7%E6%9C%BA%E5%88%B6%EF%BC%88Stall%EF%BC%89%E5%8F%8A%E4%B8%8E-Credit-%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="toc-number">1.3.</span> <span class="toc-text">3. 独立挂起机制（Stall）及与 Credit 的区别</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%8F%8C%E8%AF%BB%E9%98%9F%E5%88%97%EF%BC%88Dual-RAQ%EF%BC%89%E7%9A%84%E5%90%8D%E9%A2%9D%E9%99%B7%E9%98%B1"><span class="toc-number">1.4.</span> <span class="toc-text">4. 双读队列（Dual RAQ）的名额陷阱</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81AXI-%E5%85%A5%E5%8F%A3%E5%88%86%E6%B5%81%E4%B8%8E-XPI-%E6%8E%92%E9%98%9F%EF%BC%9AAxQoS-%E6%98%A0%E5%B0%84%E3%80%81%E7%BA%A2%E8%93%9D%E5%8F%8C%E9%98%9F%E5%88%97%E4%B8%8E%E9%98%9F%E5%A4%B4%E9%98%BB%E5%A1%9E"><span class="toc-number">2.</span> <span class="toc-text">二、AXI 入口分流与 XPI 排队：AxQoS 映射、红蓝双队列与队头阻塞</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E4%BA%94%E7%A7%8D%E5%86%85%E9%83%A8%E6%B5%81%E9%87%8F%E7%AD%89%E7%BA%A7%EF%BC%88Traffic-Classes%EF%BC%89"><span class="toc-number">2.1.</span> <span class="toc-text">1. 五种内部流量等级（Traffic Classes）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-AxQoS%EF%BC%880-15%EF%BC%89%E5%8A%A8%E6%80%81%E5%8C%BA%E9%97%B4%E6%98%A0%E5%B0%84"><span class="toc-number">2.2.</span> <span class="toc-text">2. AxQoS（0~15）动态区间映射</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E7%BA%A2%E8%93%9D%E5%8F%8C%E9%98%9F%E5%88%97%E7%9A%84%E7%A1%AC%E4%BB%B6%E4%BB%A3%E4%BB%B7%E4%B8%8E%E5%90%8C-ID-%E5%86%B2%E7%AA%81%EF%BC%88BAR-RAB%EF%BC%89"><span class="toc-number">2.3.</span> <span class="toc-text">3. 红蓝双队列的硬件代价与同 ID 冲突（BAR &#x2F; RAB）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-VPR-VPW-%E8%AE%A1%E6%97%B6%E4%B8%8E%E9%98%9F%E5%A4%B4%E9%98%BB%E5%A1%9E%EF%BC%88HoL-Blocking%EF%BC%89%E7%A0%B4%E5%B1%80"><span class="toc-number">2.4.</span> <span class="toc-text">4. VPR&#x2F;VPW 计时与队头阻塞（HoL Blocking）破局</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81PA-%E7%AC%AC%E4%B8%80%E5%A4%A7%E5%85%B3%EF%BC%9A%E8%AF%BB%E5%86%99%E6%96%B9%E5%90%91%E4%BB%B2%E8%A3%81%EF%BC%88Read-Write-Arbitration%EF%BC%89"><span class="toc-number">3.</span> <span class="toc-text">三、PA 第一大关：读写方向仲裁（Read&#x2F;Write Arbitration）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81PA-%E7%AC%AC%E4%BA%8C%E5%A4%A7%E5%85%B3%EF%BC%9A%E9%80%89%E5%AE%9A%E6%96%B9%E5%90%91%E5%90%8E%E7%9A%84%E5%85%AD%E5%B1%82%E7%AB%AF%E5%8F%A3%E6%BC%8F%E6%96%97%E4%BB%B2%E8%A3%81"><span class="toc-number">4.</span> <span class="toc-text">四、PA 第二大关：选定方向后的六层端口漏斗仲裁</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC-0-%E5%B1%82%EF%BC%9A%E5%8E%9F%E5%AD%90%E5%86%99%E9%9C%B8%E5%8D%A0%E9%94%81%EF%BC%88Write-Exclusive-Access-Lock%EF%BC%89%E2%80%94%E2%80%94-%E4%BB%85%E5%86%99%E9%80%9A%E9%81%93"><span class="toc-number">4.1.</span> <span class="toc-text">第 0 层：原子写霸占锁（Write Exclusive Access Lock）—— 仅写通道</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC-1-%E5%B1%82%EF%BC%9A%E5%90%8C%E9%A1%B5%E8%BF%9E%E5%87%BB%E9%94%81%EF%BC%88Page-Match%EF%BC%89%E2%80%94%E2%80%94-%E8%AF%BB%E5%86%99%E9%80%9A%E7%94%A8"><span class="toc-number">4.2.</span> <span class="toc-text">第 1 层：同页连击锁（Page Match）—— 读写通用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC-2-%E5%B1%82%EF%BC%9A%E6%80%A5%E8%AF%8A%E5%85%8D%E6%AD%BB%E9%87%91%E7%89%8C%EF%BC%88Priority0%EF%BC%89%E2%80%94%E2%80%94-%E4%B8%A4%E7%BA%A7%E8%B6%85%E6%97%B6%E4%BB%B2%E8%A3%81"><span class="toc-number">4.3.</span> <span class="toc-text">第 2 层：急诊免死金牌（Priority0）—— 两级超时仲裁</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC-3-%E5%B1%82%EF%BC%9A%E6%B5%81%E9%87%8F%E7%B1%BB%E5%88%AB%E7%89%B9%E6%9D%83%EF%BC%88HPR-%E4%BC%98%E5%85%88%EF%BC%89%E2%80%94%E2%80%94-%E4%BB%85%E8%AF%BB%E9%80%9A%E9%81%93"><span class="toc-number">4.4.</span> <span class="toc-text">第 3 层：流量类别特权（HPR 优先）—— 仅读通道</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC-4-%E5%B1%82%EF%BC%9A%E5%B8%B8%E8%A7%84%E7%AB%AF%E5%8F%A3%E5%91%BD%E4%BB%A4%E4%BC%98%E5%85%88%E7%BA%A7%EF%BC%88Port-Command-Priority%EF%BC%89"><span class="toc-number">4.5.</span> <span class="toc-text">第 4 层：常规端口命令优先级（Port Command Priority）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC-5-%E5%B1%82%EF%BC%9A%E7%BB%88%E6%9E%81%E5%B9%B3%E5%B1%80%E8%A3%81%E5%86%B3%EF%BC%88Round-Robin-%E8%BD%AE%E8%AF%A2%EF%BC%89"><span class="toc-number">4.6.</span> <span class="toc-text">第 5 层：终极平局裁决（Round-Robin 轮询）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E8%BF%9B%E9%98%B6%E8%81%94%E5%8A%A8%EF%BC%9APA-%E5%88%B0-DDRC-%E7%9A%84%E8%B7%A8%E5%B1%82%E5%82%AC%E5%8D%95%E6%9C%BA%E5%88%B6%EF%BC%88hif-go2critical-%EF%BC%89"><span class="toc-number">5.</span> <span class="toc-text">五、进阶联动：PA 到 DDRC 的跨层催单机制（hif_go2critical_*）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81%E8%B7%A8%E8%BF%87-HIF-%E8%BF%9B-DDRC%EF%BC%9ACAM-%E8%B0%83%E5%BA%A6%E3%80%81%E9%A5%A5%E9%A5%BF%E7%8A%B6%E6%80%81%E6%9C%BA%E4%B8%8E-Bypass-%E5%8A%A0%E9%80%9F"><span class="toc-number">6.</span> <span class="toc-text">六、跨过 HIF 进 DDRC：CAM 调度、饥饿状态机与 Bypass 加速</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E5%90%8E%E7%AB%AF%E8%B0%83%E5%BA%A6%E5%BC%95%E6%93%8E%E7%9A%84%E2%80%9C%E5%8F%98%E8%BA%AB%E2%80%9D%E6%88%8F%E6%B3%95"><span class="toc-number">6.1.</span> <span class="toc-text">1. 后端调度引擎的“变身”戏法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E4%B8%89%E5%A5%97%E7%8B%AC%E7%AB%8B%E7%9A%84-Transaction-Store-%E9%A5%A5%E9%A5%BF%E7%8A%B6%E6%80%81%E6%9C%BA"><span class="toc-number">6.2.</span> <span class="toc-text">2. 三套独立的 Transaction Store 饥饿状态机</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-DDRC-%E8%AF%BB%E5%86%99%E6%80%BB%E7%BA%BF%E7%BF%BB%E8%BD%AC%EF%BC%88Read-Write-Turn-around%EF%BC%89"><span class="toc-number">6.3.</span> <span class="toc-text">3. DDRC 读写总线翻转（Read&#x2F;Write Turn-around）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E8%AF%BB%E6%A8%A1%E5%BC%8F%E4%B8%8B%E7%9A%84%E5%86%85%E6%96%97%EF%BC%9AHPR-vs-LPR"><span class="toc-number">6.4.</span> <span class="toc-text">4. 读模式下的内斗：HPR vs LPR</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-%E4%B9%B1%E5%BA%8F%E5%BA%95%E7%BA%BF%EF%BC%9A%E5%90%8C%E5%9D%80%E5%86%B2%E7%AA%81%EF%BC%88Address-Collision%EF%BC%89%E4%B8%8E%E5%86%99%E5%90%88%E5%B9%B6%EF%BC%88Write-Combine%EF%BC%89"><span class="toc-number">6.5.</span> <span class="toc-text">5. 乱序底线：同址冲突（Address Collision）与写合并（Write Combine）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-HPR-%E7%BB%88%E6%9E%81%E5%A4%96%E6%8C%82%EF%BC%9ABypass-%E6%97%81%E8%B7%AF%E5%8A%A0%E9%80%9F%E9%80%9A%E9%81%93"><span class="toc-number">6.6.</span> <span class="toc-text">6. HPR 终极外挂：Bypass 旁路加速通道</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%83%E3%80%81%E5%85%A8%E9%93%BE%E8%B7%AF%E7%A1%AC%E4%BB%B6%E5%8F%82%E6%95%B0%E4%B8%8E%E5%AF%84%E5%AD%98%E5%99%A8%E9%80%9F%E6%9F%A5%E8%A1%A8"><span class="toc-number">7.</span> <span class="toc-text">七、全链路硬件参数与寄存器速查表</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>Recent Posts</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/24/uMCTL2-DDR3-4%E5%9C%B0%E5%9D%80%E6%98%A0%E5%B0%84/" title="uMCTL2 DDR3/4地址映射">uMCTL2 DDR3/4地址映射</a><time datetime="2026-12-23T17:46:00.000Z" title="Created 2026-12-24 01:46:00">2026-12-24</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/22/uMCTL2-DDR3-4%E7%AB%AF%E5%8F%A3%E4%BB%B2%E8%A3%81/" title="uMCTL2 DDR3/4端口仲裁">uMCTL2 DDR3/4端口仲裁</a><time datetime="2026-12-22T14:59:04.000Z" title="Created 2026-12-22 22:59:04">2026-12-22</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/21/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E4%B8%AD%E7%9A%84%E5%AD%98%E5%82%A8%E5%99%A8/" title="计算机组成中的存储器">计算机组成中的存储器</a><time datetime="2026-12-20T16:10:44.000Z" title="Created 2026-12-21 00:10:44">2026-12-21</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/20/RISC-V-%E6%BA%AF%E6%BA%90%EF%BC%9A%E4%BB%8E%E4%BC%AF%E5%85%8B%E5%88%A9%E5%89%8D%E5%9B%9B%E4%BB%A3%E5%88%B0%E5%BC%80%E6%94%BE%E6%A0%87%E5%87%86/" title="RISC‑V 溯源：从伯克利前四代到开放标准">RISC‑V 溯源：从伯克利前四代到开放标准</a><time datetime="2026-12-19T17:21:57.747Z" title="Created 2026-12-20 01:21:57">2026-12-20</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/20/DDR3_JESD79-3F_%E4%B8%AD%E6%96%87%E7%BF%BB%E8%AF%91/" title="DDR3 SDRAM 协议中文翻译">DDR3 SDRAM 协议中文翻译</a><time datetime="2026-12-19T16:02:06.000Z" title="Created 2026-12-20 00:02:06">2026-12-20</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By John Doe</span><span class="framework-info"><span>Framework </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>Theme </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.3</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="Reading Mode"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="Toggle Between Light and Dark Mode"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="Toggle Between Single-column and Double-column"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="Settings"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="Table of Contents"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="Back to Top"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.3"></script><script src="/js/main.js?v=5.7.3"></script><div class="js-pjax"><script>(async () => {
+  const showKatex = () => {
+    document.querySelectorAll('#article-container .katex').forEach(el => el.classList.add('katex-show'))
+  }
+
+  if (!window.katex_js_css) {
+    window.katex_js_css = true
+    try {
+      await btf.getCSS('https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css')
+      if (false) {
+        await btf.getScript('https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/copy-tex.min.js')
+      }
+    } catch (e) {
+      console.error('[katex] failed to load assets, showing formulas anyway:', e)
+    }
+  }
+
+  showKatex()
+  btf.addGlobalFn('encrypt', showKatex, 'katex')
+})()</script><script>(() => {
+  const parseViewBox = viewBox => {
+    if (!viewBox) return null
+    const parts = viewBox.trim().split(/[\s,]+/).map(n => Number(n))
+    if (parts.length !== 4 || parts.some(n => Number.isNaN(n))) return null
+    return parts
+  }
+
+  const getSvgViewBox = svg => {
+    const attr = parseViewBox(svg.getAttribute('viewBox'))
+    if (attr) return attr
+
+    // Fallback: use bbox to build a viewBox
+    try {
+      const bbox = svg.getBBox()
+      if (bbox && bbox.width && bbox.height) return [bbox.x, bbox.y, bbox.width, bbox.height]
+    } catch (e) {
+      // getBBox may fail on some edge cases; ignore
+    }
+
+    const w = Number(svg.getAttribute('width')) || 0
+    const h = Number(svg.getAttribute('height')) || 0
+    if (w > 0 && h > 0) return [0, 0, w, h]
+    return [0, 0, 100, 100]
+  }
+
+  const setSvgViewBox = (svg, vb) => {
+    svg.setAttribute('viewBox', `${vb[0]} ${vb[1]} ${vb[2]} ${vb[3]}`)
+  }
+
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+
+  const openSvgInNewTab = ({ source, initViewBox }) => {
+    const getClonedSvg = () => {
+      if (typeof source === 'string') {
+        const template = document.createElement('template')
+        template.innerHTML = source.trim()
+        const svg = template.content.querySelector('svg')
+        return svg ? svg.cloneNode(true) : null
+      }
+      if (source && typeof source.cloneNode === 'function') {
+        return source.cloneNode(true)
+      }
+      return null
+    }
+
+    const clone = getClonedSvg()
+    if (!clone) return
+    if (initViewBox && initViewBox.length === 4) {
+      clone.setAttribute('viewBox', initViewBox.join(' '))
+    }
+    if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    if (!clone.getAttribute('xmlns:xlink') && clone.innerHTML.includes('xlink:')) {
+      clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink')
+    }
+    // inject background to match current theme
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+    const bg = getComputedStyle(document.body).backgroundColor || (isDark ? '#1e1e1e' : '#ffffff')
+    if (!clone.style.background) clone.style.background = bg
+
+    const serializer = new XMLSerializer()
+    const svgSource = serializer.serializeToString(clone)
+    const htmlSource = `<!doctype html><html><head><meta charset="utf-8" />
+      <style>
+        html, body { width: 100%; height: 100%; margin: 0; display: flex; align-items: center; justify-content: center; background: ${bg}; }
+        svg { max-width: 100%; max-height: 100%; height: auto; width: auto; }
+      </style>
+      </head><body>${svgSource}<\/body><\/html>`
+    const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank', 'noopener')
+
+    setTimeout(() => URL.revokeObjectURL(url), 5000)
+  }
+
+  const attachMermaidViewerButton = wrap => {
+    let btn = wrap.querySelector('.mermaid-open-btn')
+    if (!btn) {
+      btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'mermaid-open-btn'
+      wrap.appendChild(btn)
+    }
+
+    btn.innerHTML = '<i class="fa fa-search fa-fw" aria-hidden="true"></i>'
+
+    if (!btn.__mermaidViewerBound) {
+      btn.addEventListener('click', e => {
+        e.preventDefault()
+        e.stopPropagation()
+        const svg = wrap.__mermaidOriginalSvg || wrap.querySelector('svg')
+        if (!svg) return
+        const initViewBox = wrap.__mermaidInitViewBox
+        openSvgInNewTab({ source: svg, initViewBox })
+      })
+      btn.__mermaidViewerBound = true
+    }
+  }
+
+  // Zoom around a point (px, py) in the SVG viewport (in viewBox coordinates)
+  const zoomAtPoint = (vb, factor, px, py) => {
+    const w = vb[2] * factor
+    const h = vb[3] * factor
+    const nx = px - (px - vb[0]) * factor
+    const ny = py - (py - vb[1]) * factor
+    return [nx, ny, w, h]
+  }
+
+  const initMermaidGestures = wrap => {
+    // Clean up previous event listeners and pending frames
+    if (wrap.__mermaidAbortController) {
+      wrap.__mermaidAbortController.abort()
+      if (wrap.__mermaidRafId) cancelAnimationFrame(wrap.__mermaidRafId)
+    }
+    const ac = new AbortController()
+    wrap.__mermaidAbortController = ac
+    const svg = wrap.querySelector('svg')
+    if (!svg) return
+
+    // Ensure viewBox exists so gestures always work
+    const initVb = getSvgViewBox(svg)
+    wrap.__mermaidInitViewBox = initVb
+    wrap.__mermaidCurViewBox = initVb.slice()
+    setSvgViewBox(svg, initVb)
+    // Disable default gestures to prevent scroll chaining and pinch-zoom penetration in Chrome
+    svg.style.touchAction = 'none'
+
+    // Cache BoundingClientRect, throttled on scroll to reduce reflow
+    let cachedRect = svg.getBoundingClientRect()
+    let rectDirty = false
+    const markRectDirty = () => { rectDirty = true }
+    window.addEventListener('resize', markRectDirty, { signal: ac.signal })
+    window.addEventListener('scroll', markRectDirty, { signal: ac.signal, capture: true })
+    const getRect = () => {
+      if (rectDirty) {
+        cachedRect = svg.getBoundingClientRect()
+        rectDirty = false
+      }
+      return cachedRect
+    }
+
+    // Precompute clamp bounds from initial viewBox
+    const minW = initVb[2] * 0.1
+    const maxW = initVb[2] * 10
+    const minH = initVb[3] * 0.1
+    const maxH = initVb[3] * 10
+    const clampVb = vb => {
+      const out = vb.slice()
+      out[2] = clamp(out[2], minW, maxW)
+      out[3] = clamp(out[3], minH, maxH)
+      return out
+    }
+
+    // Throttle DOM updates using requestAnimationFrame
+    let pendingVb = null
+    let rafId = null
+    const applyVb = () => {
+      if (pendingVb) {
+        wrap.__mermaidCurViewBox = pendingVb
+        setSvgViewBox(svg, pendingVb)
+        pendingVb = null
+      }
+      rafId = null
+      wrap.__mermaidRafId = null
+    }
+    const setCurVb = vb => {
+      pendingVb = clampVb(vb)
+      if (!rafId) {
+        rafId = requestAnimationFrame(applyVb)
+        wrap.__mermaidRafId = rafId
+      }
+    }
+
+    const state = {
+      pointers: new Map(),
+      startVb: null,
+      startDist: 0,
+      lastPointerX: 0,
+      lastPointerY: 0
+    }
+
+    const onPointerDown = e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return
+      svg.setPointerCapture(e.pointerId)
+      const curVb = wrap.__mermaidCurViewBox
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (state.pointers.size === 1) {
+        state.startVb = curVb.slice()
+        state.lastPointerX = e.clientX
+        state.lastPointerY = e.clientY
+      } else if (state.pointers.size === 2) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        state.startDist = Math.hypot(dx, dy)
+        state.startVb = curVb.slice()
+      }
+    }
+
+    const onPointerMove = e => {
+      if (!state.pointers.has(e.pointerId)) return
+      state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      if (state.pointers.size === 1 && state.startVb) {
+        const p = state.pointers.values().next().value
+        const dxClient = p.x - state.lastPointerX
+        const dyClient = p.y - state.lastPointerY
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+        const dx = dxClient * (curVb[2] / rect.width)
+        const dy = dyClient * (curVb[3] / rect.height)
+        setCurVb([curVb[0] - dx, curVb[1] - dy, curVb[2], curVb[3]])
+        return
+      }
+      if (state.pointers.size === 2 && state.startVb && state.startDist > 0) {
+        const pts = [...state.pointers.values()]
+        const dx = pts[0].x - pts[1].x
+        const dy = pts[0].y - pts[1].y
+        const dist = Math.hypot(dx, dy)
+        if (!dist) return
+        const factor = state.startDist / dist
+        const cx = (pts[0].x + pts[1].x) / 2
+        const cy = (pts[0].y + pts[1].y) / 2
+        const px = curVb[0] + (cx - rect.left) * (curVb[2] / rect.width)
+        const py = curVb[1] + (cy - rect.top) * (curVb[3] / rect.height)
+        setCurVb(zoomAtPoint(state.startVb, factor, px, py))
+      }
+    }
+
+    const onPointerUpOrCancel = e => {
+      // Release PointerCapture to avoid event capture anomalies
+      if (svg.hasPointerCapture && svg.hasPointerCapture(e.pointerId)) {
+        svg.releasePointerCapture(e.pointerId)
+      }
+      state.pointers.delete(e.pointerId)
+      if (state.pointers.size === 0) {
+        state.startVb = null
+        state.startDist = 0
+      } else if (state.pointers.size === 1) {
+        const p = state.pointers.values().next().value
+        state.lastPointerX = p.x
+        state.lastPointerY = p.y
+      }
+    }
+
+    const onWheel = e => {
+      // Prevent event bubbling from triggering external scroll
+      e.preventDefault()
+      e.stopPropagation()
+      // Normalize deltaY across deltaMode (Chrome uses pixels, Safari uses lines)
+      let delta = e.deltaY
+      if (e.deltaMode === 1) delta *= 16
+      else if (e.deltaMode === 2) delta *= 400
+
+      // Continuous zoom factor: smoother than fixed 1.1/0.9 steps
+      const zoomFactor = Math.pow(1.001, delta)
+
+      const curVb = wrap.__mermaidCurViewBox
+      const rect = getRect()
+      const px = curVb[0] + (e.clientX - rect.left) * (curVb[2] / rect.width)
+      const py = curVb[1] + (e.clientY - rect.top) * (curVb[3] / rect.height)
+      setCurVb(zoomAtPoint(curVb, zoomFactor, px, py))
+    }
+
+    const onDblClick = () => {
+      const init = wrap.__mermaidInitViewBox
+      if (init) setCurVb(init)
+    }
+
+    svg.addEventListener('pointerdown', onPointerDown, { signal: ac.signal })
+    svg.addEventListener('pointermove', onPointerMove, { signal: ac.signal })
+    svg.addEventListener('pointerup', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('pointercancel', onPointerUpOrCancel, { signal: ac.signal })
+    svg.addEventListener('wheel', onWheel, { passive: false, signal: ac.signal })
+    svg.addEventListener('dblclick', onDblClick, { signal: ac.signal })
+  }
+
+  const runMermaid = ele => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+    ele.forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+      // Clean up event listeners and stale content before re-rendering
+      if (item.__mermaidAbortController) {
+        item.__mermaidAbortController.abort()
+      }
+      const oldSvg = item.querySelector('svg')
+      if (oldSvg) oldSvg.remove()
+      const oldError = item.querySelector('.mermaid-error')
+      if (oldError) oldError.remove()
+      let config = {}
+      try {
+        config = mermaidSrc.dataset.config ? JSON.parse(mermaidSrc.dataset.config) : {}
+      } catch (e) {
+        console.warn('[mermaid] failed to parse dataset.config:', e)
+      }
+      if (!config.theme) {
+        config.theme = theme
+      }
+      const mermaidThemeConfig = `%%{init: ${JSON.stringify(config)}}%%\n`
+      const mermaidID = `mermaid-${index}`
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderMermaid = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+        if (false) initMermaidGestures(item)
+        item.__mermaidOriginalSvg = svg
+        if (true) attachMermaidViewerButton(item)
+      }
+
+      const handleError = err => {
+        console.error(`[mermaid] render failed for block #${index}:`, err)
+        const errorEl = document.createElement('div')
+        errorEl.className = 'mermaid-error'
+        errorEl.textContent = `Mermaid render error: ${err.message || err}`
+        mermaidSrc.insertAdjacentElement('afterend', errorEl)
+      }
+
+      try {
+        const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+        // mermaid v9 and v10 compatibility
+        if (typeof renderFn === 'string') {
+          renderMermaid(renderFn)
+        } else {
+          renderFn.then(({ svg }) => renderMermaid(svg)).catch(handleError)
+        }
+      } catch (err) {
+        handleError(err)
+      }
+    })
+  }
+
+  const codeToMermaid = $article => {
+    const codeMermaidEle = $article.querySelectorAll('pre > code.mermaid')
+    if (codeMermaidEle.length === 0) return
+
+    codeMermaidEle.forEach(ele => {
+      const preEle = document.createElement('pre')
+      preEle.className = 'mermaid-src'
+      preEle.hidden = true
+      preEle.textContent = ele.textContent
+      const newEle = document.createElement('div')
+      newEle.className = 'mermaid-wrap'
+      newEle.appendChild(preEle)
+      ele.parentNode.replaceWith(newEle)
+    })
+  }
+
+  const loadMermaid = () => {
+    const $article = document.getElementById('article-container')
+    if (!$article) return
+
+    if (true) codeToMermaid($article)
+    const $mermaid = $article.querySelectorAll('.mermaid-wrap')
+    if ($mermaid.length === 0) return
+
+    const runMermaidFn = () => runMermaid($mermaid)
+    btf.addGlobalFn('themeChange', runMermaidFn, 'mermaid')
+    window.loadMermaid ? runMermaidFn() : btf.getScript('https://cdn.jsdelivr.net/npm/mermaid@12.4.0/dist/mermaid.min.js').then(runMermaidFn)
+  }
+
+  btf.addGlobalFn('encrypt', loadMermaid, 'mermaid')
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">Search</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  Loading Database</span></div><div class="local-search-input"><input placeholder="Search for Posts" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.3"></script></div></div></body></html>
